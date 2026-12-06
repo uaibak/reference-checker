@@ -11,6 +11,13 @@ class Settings(BaseSettings):
 
     project_root: Path = Path(__file__).resolve().parents[2]
     database_path: Path = project_root / "data" / "reference_checker.db"
+    database_url: str | None = None
+
+    app_env: str = "local"  # local | test | staging | prod
+    source_mode: str = "live"  # live | replay | fake
+    wsc_adapter: str | None = None  # overrides source_mode for WSC
+    scholar_adapter: str | None = None  # overrides source_mode for Scholar
+    fixtures_dir: Path = project_root / "evaluation" / "fixtures"
 
     request_timeout_seconds: float = 25.0
     request_delay_seconds: float = 1.5

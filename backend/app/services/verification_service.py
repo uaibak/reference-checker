@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.adapters.factory import get_adapter
 from app.database import SessionLocal
 from app.models import (
     CandidateRecord,
@@ -18,10 +19,8 @@ from app.models import (
     VerificationRun,
 )
 from app.schemas import VerificationRunCreate
-from app.services.google_scholar_client import GoogleScholarClient
 from app.services.matching_engine import combined_status, select_best, source_status
 from app.services.source_base import SearchAttemptResult, SourceSearchResult
-from app.services.wsc_client import WSCClient
 
 _tasks: dict[int, asyncio.Task] = {}
 _cancel_events: dict[int, asyncio.Event] = {}
@@ -127,7 +126,7 @@ async def _run_verification(run_id: int, reference_ids: list[int], sources: list
                 run.current_stage = f"{source.upper()}_SEARCH"
                 db.commit()
                 try:
-                    client = WSCClient(db) if source == "wsc" else GoogleScholarClient(db)
+                    client = get_adapter(source, db)
                     search_result: SourceSearchResult = await client.search(
                         ref_dict, stop_callback=_make_stop_callback(ref_dict)
                     )

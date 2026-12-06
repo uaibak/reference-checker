@@ -37,6 +37,31 @@ def test_import_list_detail_dashboard_and_report():
         assert "original_citation" in report.text
 
 
+def test_preview_config_status_and_review_decision():
+    with TestClient(app) as client:
+        text = "1. Smith, J. (2020). Spider diversity. Ecology 1: 1-10."
+        preview = client.post("/api/references/preview", json={"text": text})
+        assert preview.status_code == 200
+        assert preview.json()["count"] == 1
+
+        config = client.get("/api/config/status")
+        assert config.status_code == 200
+        assert "app_env" in config.json()
+
+        imported = client.post("/api/references", json={"text": text}).json()
+        reference_id = imported["references"][0]["id"]
+        review = client.post(
+            f"/api/references/{reference_id}/reviews",
+            json={"decision": "ACCEPT", "source": "wsc", "note": "checked"},
+        )
+        assert review.status_code == 201
+
+        detail = client.get(f"/api/references/{reference_id}").json()
+        assert detail["reviews"][0]["decision"] == "ACCEPT"
+        listed = client.get("/api/references").json()
+        assert any(row["review_status"] == "ACCEPT" for row in listed if row["id"] == reference_id)
+
+
 def test_scholar_is_reported_as_error_when_not_configured():
     with TestClient(app) as client:
         imported = client.post(

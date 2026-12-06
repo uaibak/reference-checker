@@ -13,3 +13,4 @@ pypdf>=4.2,<6.0
 playwright>=1.44,<2.0
 python-multipart>=0.0.9,<1.0
 pytest>=8.2,<9.0
+alembic>=1.13,<2.0

@@ -113,12 +113,32 @@ class ReferenceOut(ORMModel):
     scholar_match: str | None = None
     combined_status: str = "PENDING"
     similarity: float = 0.0
+    review_status: str | None = None
+
+
+class ReviewCreate(BaseModel):
+    source: str | None = None
+    candidate_id: int | None = None
+    decision: str = Field(pattern="^(ACCEPT|REJECT|UNCERTAIN)$")
+    note: str | None = None
+    reviewer: str | None = None
+
+
+class ReviewOut(ORMModel):
+    id: int
+    source: str | None = None
+    candidate_id: int | None = None
+    decision: str
+    note: str | None = None
+    reviewer: str | None = None
+    created_at: datetime
 
 
 class ReferenceDetailOut(ReferenceOut):
     attempts: list[AttemptOut] = Field(default_factory=list)
     candidates: list[CandidateOut] = Field(default_factory=list)
     matches: list[MatchOut] = Field(default_factory=list)
+    reviews: list[ReviewOut] = Field(default_factory=list)
 
 
 class RunOut(ORMModel):
@@ -147,13 +167,38 @@ class DashboardStats(BaseModel):
     latest_run: RunOut | None = None
 
 
+class DuplicateInfo(BaseModel):
+    index: int
+    reference_number: str | None = None
+    original_citation: str
+    matched_id: int | None = None
+    matched_reference_number: str | None = None
+    reason: str
+
+
 class ImportResult(BaseModel):
     batch_id: str
     count: int
     references: list[ReferenceOut]
+    skipped_duplicates: list[DuplicateInfo] = Field(default_factory=list)
 
 
 class ReportOut(BaseModel):
     generated_at: datetime
     total_references: int
     references: list[dict[str, Any]]
+
+
+class PreviewResult(BaseModel):
+    count: int
+    references: list[dict[str, Any]]
+    duplicates: list[DuplicateInfo] = Field(default_factory=list)
+
+
+class ConfigStatus(BaseModel):
+    app_env: str
+    source_mode: str
+    wsc_adapter: str
+    scholar_adapter: str
+    scholar_provider: str
+    scholar_key_configured: bool

@@ -1,22 +1,24 @@
 import {
   AlertCircle,
+  ArrowRight,
   BookOpenCheck,
   ClipboardList,
   Database,
-  FileSearch,
   FlaskConical,
   GraduationCap,
   LoaderCircle,
   SearchX,
 } from 'lucide-react'
-import type { DashboardStats } from '../types'
+import type { ConfigStatus, DashboardStats } from '../types'
+import StatusBadge from './StatusBadge'
 
 interface Props {
   stats: DashboardStats | null
-  onStart: () => void
+  config: ConfigStatus | null
+  onOpenTriage: () => void
 }
 
-export default function Dashboard({ stats, onStart }: Props) {
+export default function Dashboard({ stats, config, onOpenTriage }: Props) {
   const cards = [
     { label: 'Total references', value: stats?.total_references ?? 0, icon: ClipboardList, tone: 'text-indigo-600 bg-indigo-50' },
     { label: 'Processed references', value: stats?.processed_references ?? 0, icon: LoaderCircle, tone: 'text-sky-600 bg-sky-50' },
@@ -32,20 +34,43 @@ export default function Dashboard({ stats, onStart }: Props) {
   const percent = run && run.total_references
     ? Math.round((run.processed_references / run.total_references) * 100)
     : 0
+  const attention = (stats?.manual_review ?? 0) + (stats?.search_errors ?? 0)
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Verification dashboard</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Overview</h1>
           <p className="mt-1 text-sm text-slate-500">
             Independent verification against World Spider Catalog and Google Scholar.
           </p>
         </div>
-        <button className="btn-primary" onClick={onStart}>
-          <FileSearch className="h-4 w-4" /> New verification
+        <button className="btn-primary" onClick={onOpenTriage}>
+          Open triage <ArrowRight className="h-4 w-4" />
         </button>
       </div>
+
+      <div className="card flex flex-wrap items-center justify-between gap-4 border-indigo-100 bg-indigo-50/60 p-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Needs your attention</p>
+          <p className="mt-1 text-sm text-slate-700">
+            {attention} reference{attention === 1 ? '' : 's'} need review or had a search error.
+          </p>
+        </div>
+        <button className="btn-secondary" onClick={onOpenTriage}>
+          Review queue <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      {config && (
+        <div className="card flex flex-wrap items-center gap-3 p-4 text-xs text-slate-600">
+          <span>Environment: <strong>{config.app_env}</strong></span>
+          <span>Source mode: <strong>{config.source_mode}</strong></span>
+          <span>WSC: <strong>{config.wsc_adapter}</strong></span>
+          <span>Scholar: <strong>{config.scholar_provider}</strong> {config.scholar_key_configured ? '(key set)' : '(no key)'}</span>
+          {config.scholar_provider === 'none' && <StatusBadge status="SEARCH ERROR" compact />}
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
@@ -70,10 +95,13 @@ export default function Dashboard({ stats, onStart }: Props) {
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Latest verification run #{run.id}</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Sources: {run.sources.join(' + ')} · Status: {run.status} · Errors: {run.error_count}
+                Sources: {run.sources.join(' + ')} · Errors: {run.error_count}
               </p>
             </div>
-            <span className="text-sm font-semibold tabular-nums text-indigo-600">{percent}%</span>
+            <div className="flex items-center gap-3">
+              <StatusBadge status={run.status} />
+              <span className="text-sm font-semibold tabular-nums text-indigo-600">{percent}%</span>
+            </div>
           </div>
           <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
             <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${percent}%` }} />

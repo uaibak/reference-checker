@@ -69,6 +69,53 @@ Open `http://localhost:5173`. Vite proxies `/api` to `http://127.0.0.1:8000`.
 
 If Playwright mode is enabled, install the browser binary with `playwright install chromium`.
 
+## Environments and deterministic replay
+
+`APP_ENV` controls schema initialization: `local` and `test` create tables automatically; `staging` and `prod` require Alembic migrations. `SOURCE_MODE` selects `live`, `replay` or `fake` source adapters. Per-source overrides are `WSC_ADAPTER` and `SCHOLAR_ADAPTER`.
+
+```bash
+# Staging/prod schema
+cd backend
+alembic upgrade head
+
+# Run a verification with recorded responses (no network, no API key)
+APP_ENV=test SOURCE_MODE=replay uvicorn app.main:app --reload --port 8000
+```
+
+Fixtures live in `evaluation/fixtures/{wsc,scholar}/` and are addressed by the SHA-256 hash of the request URL or provider query. Record new fixtures from `backend/`:
+
+```bash
+.venv/bin/python -m evaluation.record_fixtures wsc "https://wsc.nmbe.ch/bibliography/search?..."
+.venv/bin/python -m evaluation.record_fixtures scholar '"Exact publication title"'
+```
+
+## Evaluation workflow
+
+The gold set is `evaluation/gold_set.jsonl`. The first 25 references contain manually curated expected parsed fields; source labels are filled in as records are manually verified.
+
+```bash
+cd backend
+.venv/bin/python -m evaluation.run_evaluation
+```
+
+Outputs:
+
+```text
+evaluation/results/report.md
+evaluation/results/results.json
+evaluation/results/results.csv
+```
+
+Record replay fixtures for all queries generated from the gold set before evaluating source metrics at scale:
+
+```bash
+cd backend
+.venv/bin/python -m evaluation.record_gold_fixtures --limit 1
+.venv/bin/python -m evaluation.record_gold_fixtures --ids ref-001,ref-011
+```
+
+Recording makes live requests to WSC and the configured Scholar provider. Evaluation itself runs in `SOURCE_MODE=replay` and makes no network requests.
+
 ## Workflow
 
 1. Paste bibliography text or upload `TXT`, `DOCX`, `PDF`, `XLSX` or `CSV`. TXT and pasted text are the primary supported formats.
@@ -77,6 +124,18 @@ If Playwright mode is enabled, install the browser binary with `playwright insta
 4. Monitor per-reference progress and per-source status. Cancel is available during a run.
 5. Inspect candidates, search attempts, similarity scores, differences, source URLs and retrieval timestamps.
 6. Export reports as JSON, CSV or XLSX.
+
+## Interface
+
+The UI is organised as a research workflow:
+
+- **Overview**: attention queue, source health and run progress.
+- **Import**: three-step wizard — paste/upload, review parsed fields, then run.
+- **Triage**: queue-based review workspace with candidate comparison, evidence table, decision actions, bulk actions and keyboard shortcuts (`j`/`k`, `a`, `r`, `?`).
+
+Review decisions are persisted with reviewer, note and timestamp, and are included in reference detail and exports.
+
+Duplicate references are detected before import using DOI, normalized title + year, and normalized full citation. Preview shows which rows will be skipped; import never stores or verifies them again.
 
 ## Verification semantics
 

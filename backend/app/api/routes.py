@@ -8,19 +8,26 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
-from app.models import CandidateRecord, MatchResult, Reference, VerificationRun
+from app.models import CandidateRecord, MatchResult, Reference, ReviewDecision, VerificationRun
 from app.schemas import (
+    ConfigStatus,
     DashboardStats,
+    DuplicateInfo,
     ImportResult,
+    PreviewResult,
     ReferenceCreate,
     ReferenceDetailOut,
     ReferenceOut,
     ReferenceUpdate,
     ReportOut,
+    ReviewCreate,
+    ReviewOut,
     RunOut,
     VerificationRunCreate,
 )
+from app.services.duplicate_detector import DuplicateDetector
 from app.services.file_import import UnsupportedFileError, extract_text
 from app.services.matching_engine import combined_status as compute_combined_status
 from app.services.reference_parser import parse_bibliography
@@ -89,6 +96,7 @@ def serialize_reference(
             if (wsc or scholar)
             else "PENDING"
         ),
+        "review_status": max(reference.reviews, key=lambda r: r.id).decision if reference.reviews else None,
         "similarity": max(
             wsc.confidence if wsc else 0.0,
             scholar.confidence if scholar else 0.0,
@@ -100,9 +108,24 @@ def _import_parsed(parts: list, db: Session, source_file: str | None) -> ImportR
     if not parts:
         raise HTTPException(status_code=400, detail="No references found in input")
     batch_id = uuid.uuid4().hex[:12]
+    detector = DuplicateDetector(db)
     rows = []
-    for part in parts:
+    skipped: list[DuplicateInfo] = []
+    for index, part in enumerate(parts):
         data = part.as_dict()
+        duplicate = detector.check(data)
+        if duplicate:
+            skipped.append(
+                DuplicateInfo(
+                    index=index,
+                    reference_number=data.get("reference_number"),
+                    original_citation=data["original_citation"],
+                    matched_id=duplicate.matched_id,
+                    matched_reference_number=duplicate.matched_reference_number,
+                    reason=duplicate.reason,
+                )
+            )
+            continue
         row = Reference(
             batch_id=batch_id,
             source_file=source_file,
@@ -111,6 +134,7 @@ def _import_parsed(parts: list, db: Session, source_file: str | None) -> ImportR
         )
         db.add(row)
         db.flush()
+        detector.register(data, row.id, row.reference_number)
         rows.append(row)
     db.commit()
     matches = _latest_matches(db)
@@ -118,12 +142,54 @@ def _import_parsed(parts: list, db: Session, source_file: str | None) -> ImportR
         batch_id=batch_id,
         count=len(rows),
         references=[ReferenceOut.model_validate(serialize_reference(r, matches, db)) for r in rows],
+        skipped_duplicates=skipped,
     )
 
 
 @router.get("/health")
 def health() -> dict:
     return {"status": "ok", "timestamp": datetime.now(timezone.utc).isoformat()}
+
+
+@router.get("/config/status", response_model=ConfigStatus)
+def config_status() -> ConfigStatus:
+    settings = get_settings()
+    return ConfigStatus(
+        app_env=settings.app_env,
+        source_mode=settings.source_mode,
+        wsc_adapter=settings.wsc_adapter or settings.source_mode,
+        scholar_adapter=settings.scholar_adapter or settings.source_mode,
+        scholar_provider=settings.scholar_provider,
+        scholar_key_configured=bool(settings.scholar_api_key),
+    )
+
+
+@router.post("/references/preview", response_model=PreviewResult)
+def preview_references(payload: ReferenceCreate, db: Session = Depends(get_db)) -> PreviewResult:
+    parts = parse_bibliography(payload.text)
+    detector = DuplicateDetector(db)
+    duplicates: list[DuplicateInfo] = []
+    for index, part in enumerate(parts):
+        data = part.as_dict()
+        duplicate = detector.check(data)
+        if duplicate:
+            duplicates.append(
+                DuplicateInfo(
+                    index=index,
+                    reference_number=data.get("reference_number"),
+                    original_citation=data["original_citation"],
+                    matched_id=duplicate.matched_id,
+                    matched_reference_number=duplicate.matched_reference_number,
+                    reason=duplicate.reason,
+                )
+            )
+        else:
+            detector.register(data, -(index + 1), data.get("reference_number"))
+    return PreviewResult(
+        count=len(parts),
+        references=[part.as_dict() for part in parts],
+        duplicates=duplicates,
+    )
 
 
 @router.post("/references", response_model=ImportResult, status_code=201)
@@ -161,6 +227,7 @@ def get_reference(reference_id: int, db: Session = Depends(get_db)) -> dict:
     data["attempts"] = sorted(reference.attempts, key=lambda a: a.id, reverse=True)
     data["candidates"] = reference.candidates
     data["matches"] = sorted(reference.matches, key=lambda m: m.id, reverse=True)
+    data["reviews"] = sorted(reference.reviews, key=lambda r: r.id, reverse=True)
     return data
 
 
@@ -176,6 +243,29 @@ def update_reference(
     db.commit()
     db.refresh(reference)
     return serialize_reference(reference, _latest_matches(db), db)
+
+
+@router.post("/references/{reference_id}/reviews", response_model=ReviewOut, status_code=201)
+def create_review(
+    reference_id: int, payload: ReviewCreate, db: Session = Depends(get_db)
+) -> ReviewDecision:
+    reference = db.get(Reference, reference_id)
+    if not reference:
+        raise HTTPException(status_code=404, detail="Reference not found")
+    if payload.candidate_id and not db.get(CandidateRecord, payload.candidate_id):
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    review = ReviewDecision(
+        reference_id=reference_id,
+        source=payload.source,
+        candidate_id=payload.candidate_id,
+        decision=payload.decision,
+        note=payload.note,
+        reviewer=payload.reviewer,
+    )
+    db.add(review)
+    db.commit()
+    db.refresh(review)
+    return review
 
 
 @router.delete("/references/{reference_id}", status_code=204)

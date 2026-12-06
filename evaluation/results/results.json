@@ -1,0 +1,1117 @@
+{
+  "summary": {
+    "metadata": {
+      "generated_at": "2026-12-06T12:00:57.570365+00:00",
+      "gold_set": "/Users/uaibak/Work Stuff/reference-checker/evaluation/gold_set.jsonl",
+      "source_mode": "replay",
+      "scholar_provider": "serpapi",
+      "parser_version": "2026-12-06-gbt",
+      "matcher_version": "2026-12-06-evidence-v1",
+      "total_references": 25
+    },
+    "parser": {
+      "title": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "first_author": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "year": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "journal": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "volume": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "issue": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "pages": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "doi": {
+        "count": 25,
+        "accuracy": 1.0
+      },
+      "publication_type": {
+        "count": 25,
+        "accuracy": 1.0
+      }
+    },
+    "sources": {
+      "wsc": {
+        "status": {
+          "labelled": 1,
+          "accuracy": 1.0,
+          "per_status": {
+            "FOUND": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "confusion": {
+            "FOUND -> FOUND": 1
+          }
+        },
+        "found": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "fixtures_missing": 0,
+        "rank": {
+          "count": 1,
+          "rank1": 1,
+          "rank3": 1
+        }
+      },
+      "scholar": {
+        "status": {
+          "labelled": 1,
+          "accuracy": 1.0,
+          "per_status": {
+            "FOUND": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          },
+          "confusion": {
+            "FOUND -> FOUND": 1
+          }
+        },
+        "found": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "fixtures_missing": 0,
+        "rank": {
+          "count": 1,
+          "rank1": 1,
+          "rank3": 1
+        }
+      }
+    },
+    "combined": {
+      "labelled": 1,
+      "accuracy": 1.0,
+      "per_status": {
+        "VERIFIED IN BOTH": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        }
+      },
+      "confusion": {
+        "VERIFIED IN BOTH -> VERIFIED IN BOTH": 1
+      }
+    }
+  },
+  "references": [
+    {
+      "id": "ref-001",
+      "reference_number": "1",
+      "original_citation": "[1] Silva-Moreira T, Kulkarni S, Hormiga G. A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)[J]. Zootaxa, 2025, 5685(1): 1-78.",
+      "title": "A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)",
+      "year": "2025",
+      "first_author": "Silva-Moreira",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": "FOUND",
+      "expected_scholar_status": "FOUND",
+      "expected_combined_status": "VERIFIED IN BOTH",
+      "sources": {
+        "wsc": {
+          "status": "FOUND",
+          "rank": 1,
+          "candidate_count": 1,
+          "top_candidate": {
+            "title": "A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)",
+            "authors": [
+              "Silva-Moreira",
+              "T. da",
+              "Kulkarni, S.",
+              "Hormiga, G."
+            ],
+            "year": "2025",
+            "journal": "Zootaxa",
+            "volume": "5685",
+            "issue": null,
+            "pages": null,
+            "doi": "10.11646/zootaxa.5685.1.1",
+            "url": "https://wsc.nmbe.ch/refincluded/18681",
+            "record_id": "18681",
+            "citation_count": null,
+            "raw_record": "Silva-Moreira, T. da, Kulkarni, S. & Hormiga, G. (2025) . A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea). Zootaxa 5685 (1): 1-78. doi: 10.11646/zootaxa.5685.1.1 -- Show included taxa",
+            "retrieved_at": "2026-12-06T12:00:56.043444+00:00"
+          }
+        },
+        "scholar": {
+          "status": "FOUND",
+          "rank": 1,
+          "candidate_count": 1,
+          "top_candidate": {
+            "title": "A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)",
+            "authors": [
+              "T Da Silva-Moreira",
+              "S Kulkarni",
+              "G Hormiga"
+            ],
+            "year": "2025",
+            "journal": null,
+            "volume": null,
+            "issue": null,
+            "pages": null,
+            "doi": null,
+            "url": "https://www.mapress.com/zt/article/view/55566",
+            "record_id": null,
+            "citation_count": 3,
+            "raw_record": "Linyphiidae, with 634 genera and more than 4,800 species, is the most speciose family of Araneoidea, the ecribellate orb weavers. This study presents a phylogenetic hypothesis of linyphioids (Linyphiidae plus Pimoidae) using a large-scale total evidence approach. We include representatives of all traditional Linyphiidae subfamilies (Stemonyphantinae, Micronetinae, Mynogleninae, Linyphiinae, Erigoninae, Dubiaraneinae, and Ipainae) as well as newly proposed lineages (Mounded Posterior Median Eye (MPME) clade, Pocobletus clade). We integrated nucleotide sequence data from five different markers, two mitochondrial (cytochrome oxidase subunit I, 16S rRNA) and three nuclear (18S rRNA, 28S rRNA and Histone H3) with a set of morphological and behavioral characters. We allocated the character data into eleven different matrices to test the robustness of the phylogenetic signal in our dataset concerning data occupancy, data category, and data completeness across different optimality criteria. The molecular dataset has a total of 294 terminals and a total of 6,835 bps, and the phenotypic matrix has 105 terminals and 256 characters, totaling 305 terminals and 7091 characters. We analyzed our datasets using three different optimality criteria: parsimony, maximum likelihood, and Bayesian inference. We recovered linyphioids as a monophyletic group with strong support. We identified 15 suprageneric monophyletic groups within linyphiids (some of those corresponding to the established subfamilies) whose relationships vary according to the analytical conditions. The linyphiid subfamilies Stemonyphantinae, Erigoninae, and Mynogleninae are monophyletic and well-supported. We revised the circumscription of the subfamilies Lepthyphantinae, Linyphiinae, and the MPME clade to fulfill the monophyly requirement. The Pocobletus clade remains a strongly supported group with the same original composition and is formally recognized as a subfamily (Pocobletinae new subfamily). The subfamilies Dubi",
+            "retrieved_at": "2026-12-06T12:00:56.051518+00:00"
+          }
+        }
+      },
+      "wsc_status": "FOUND",
+      "scholar_status": "FOUND",
+      "actual_combined_status": "VERIFIED IN BOTH"
+    },
+    {
+      "id": "ref-002",
+      "reference_number": "2",
+      "original_citation": "[2] Frick H, Sanz-Laparra A M, Kropf C. Systematic revision of the Savignia genus group (Araneae: Linyphiidae: Erigoninae) with notes on their cephalic lobe evolution[J]. European Journal of Taxonomy, 2026, 1071: 1-138.",
+      "title": "Systematic revision of the Savignia genus group (Araneae: Linyphiidae: Erigoninae) with notes on their cephalic lobe evolution",
+      "year": "2026",
+      "first_author": "Frick",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-003",
+      "reference_number": "3",
+      "original_citation": "[3] Hormiga G. Higher level phylogenetics of erigonine spiders (Araneae, Linyphiidae, Erigoninae)[J]. Smithsonian Contributions to Zoology, 2000, 609: 1-160.",
+      "title": "Higher level phylogenetics of erigonine spiders (Araneae, Linyphiidae, Erigoninae)",
+      "year": "2000",
+      "first_author": "Hormiga",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-004",
+      "reference_number": "4",
+      "original_citation": "[4] Hormiga G, Scharff N. Monophyly and phylogenetic placement of the spider genus Labulla Simon, 1884 (Araneae, Linyphiidae) and description of the new genus Pecado[J]. Zoological Journal of the Linnean Society, 2005, 143: 359-404.",
+      "title": "Monophyly and phylogenetic placement of the spider genus Labulla Simon, 1884 (Araneae, Linyphiidae) and description of the new genus Pecado",
+      "year": "2005",
+      "first_author": "Hormiga",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-005",
+      "reference_number": "5",
+      "original_citation": "[5] Gavish-Regev E, Hormiga G, Scharff N. Pedipalp sclerite homologies and phylogenetic placement of the spider genus Stemonyphantes (Linyphiidae, Araneae) and its implications for linyphiid phylogeny[J]. Invertebrate Systematics, 2013, 27: 38-52.",
+      "title": "Pedipalp sclerite homologies and phylogenetic placement of the spider genus Stemonyphantes (Linyphiidae, Araneae) and its implications for linyphiid phylogeny",
+      "year": "2013",
+      "first_author": "Gavish-Regev",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-006",
+      "reference_number": "6",
+      "original_citation": "[6] Tu L, Hormiga G. Phylogenetic analysis and revision of the linyphiid spider genus Solenysa (Araneae: Linyphiidae: Erigoninae)[J]. Zoological Journal of the Linnean Society, 2011, 161: 484-530.",
+      "title": "Phylogenetic analysis and revision of the linyphiid spider genus Solenysa (Araneae: Linyphiidae: Erigoninae)",
+      "year": "2011",
+      "first_author": "Tu",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-007",
+      "reference_number": "7",
+      "original_citation": "[7] Benjamin S P, Hormiga G. Phylogenetic placement of the enigmatic genus Labullinyphia van Helsdingen, 1985, with redescription of Labullinyphia tersa (Simon, 1894) from Sri Lanka (Araneae: Linyphiidae)[J]. Contributions to Natural History, 2009, 12: 161-181.",
+      "title": "Phylogenetic placement of the enigmatic genus Labullinyphia van Helsdingen, 1985, with redescription of Labullinyphia tersa (Simon, 1894) from Sri Lanka (Araneae: Linyphiidae)",
+      "year": "2009",
+      "first_author": "Benjamin",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-008",
+      "reference_number": "8",
+      "original_citation": "[8] Silva-Moreira T, Hormiga G. Revision and phylogenetics of the Neotropical sheet weaving spider genus Diplothyron Millidge, 1991 (Araneae, Linyphiidae) and systematics of the MPME clade[J]. Invertebrate Systematics, 2022, 36(9): 781-848.",
+      "title": "Revision and phylogenetics of the Neotropical sheet weaving spider genus Diplothyron Millidge, 1991 (Araneae, Linyphiidae) and systematics of the MPME clade",
+      "year": "2022",
+      "first_author": "Silva-Moreira",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-009",
+      "reference_number": "9",
+      "original_citation": "[9] Wang F, Ballesteros J A, Hormiga G, et al. Resolving the phylogeny of a speciose spider group, the family Linyphiidae (Araneae)[J]. Molecular Phylogenetics and Evolution, 2015, 91: 135-149.",
+      "title": "Resolving the phylogeny of a speciose spider group, the family Linyphiidae (Araneae)",
+      "year": "2015",
+      "first_author": "Wang",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-010",
+      "reference_number": "10",
+      "original_citation": "[10] Arnedo M A, Hormiga G. Repeated colonization, adaptive radiation and convergent evolution in the sheet-weaving spiders (Linyphiidae) of the south Pacific Archipelago of Juan Fernandez[J]. Cladistics, 2021, 37: 317-342.",
+      "title": "Repeated colonization, adaptive radiation and convergent evolution in the sheet-weaving spiders (Linyphiidae) of the south Pacific Archipelago of Juan Fernandez",
+      "year": "2021",
+      "first_author": "Arnedo",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-011",
+      "reference_number": "11",
+      "original_citation": "[11] Garrison N L, Rodriguez J, Agnarsson I, et al. Spider phylogenomics: untangling the Spider Tree of Life[J]. PeerJ, 2016, 4: e1719.",
+      "title": "Spider phylogenomics: untangling the Spider Tree of Life",
+      "year": "2016",
+      "first_author": "Garrison",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-012",
+      "reference_number": "12",
+      "original_citation": "[12] Jiang T, Jin P, Zhang Y, et al. The rise and diversification of spidroins in the deep-time evolution of spiders[J]. Current Biology, 2026, 36: 1-16.",
+      "title": "The rise and diversification of spidroins in the deep-time evolution of spiders",
+      "year": "2026",
+      "first_author": "Jiang",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-013",
+      "reference_number": "13",
+      "original_citation": "[13] Du S, Wang Y, Zhang F, et al. Phylogenomics confirms Palaeoptera monophyly and illuminates the origin of winged insects[J]. Proceedings of the National Academy of Sciences, 2026, 123(42): e2614706123.",
+      "title": "Phylogenomics confirms Palaeoptera monophyly and illuminates the origin of winged insects",
+      "year": "2026",
+      "first_author": "Du",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-014",
+      "reference_number": "14",
+      "original_citation": "[14] Kulkarni S, Wood H, Lloyd M, et al. Spider-specific probe set for ultraconserved elements offers new perspectives on the evolutionary history of spiders (Arachnida, Araneae)[J]. Molecular Ecology Resources, 2020, 20: 185-203.",
+      "title": "Spider-specific probe set for ultraconserved elements offers new perspectives on the evolutionary history of spiders (Arachnida, Araneae)",
+      "year": "2020",
+      "first_author": "Kulkarni",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-015",
+      "reference_number": "15",
+      "original_citation": "[15] Hazzi N A, Wood H M, Hormiga G. Reassessing the evolutionary relationships of tropical wandering spiders using phylogenomics: A UCE-based phylogeny of Ctenidae (Araneae) with the discovery of a new lycosoid family[J]. Molecular Phylogenetics and Evolution, 2025, 203: 108245.",
+      "title": "Reassessing the evolutionary relationships of tropical wandering spiders using phylogenomics: A UCE-based phylogeny of Ctenidae (Araneae) with the discovery of a new lycosoid family",
+      "year": "2025",
+      "first_author": "Hazzi",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-016",
+      "reference_number": "16",
+      "original_citation": "[16] Morris S A, Hazzi N A, Hormiga G. Molecular phylogenetics of nursery web spiders (Araneae: Pisauridae)[J]. Molecular Phylogenetics and Evolution, 2025, 203: 108247.",
+      "title": "Molecular phylogenetics of nursery web spiders (Araneae: Pisauridae)",
+      "year": "2025",
+      "first_author": "Morris",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-017",
+      "reference_number": "17",
+      "original_citation": "[17] Li Z, Zhang C, Zhang F. Advancing the systematics of Araneae: ultraconserved elements phylogenomics demonstrates the non-monophyly of Miturgidae Simon, 1886 and supports the Familial Rank of Systariidae Deeleman-Reinhold, 2001[J]. Insect Systematics and Diversity, 2026, 10: ixag022.",
+      "title": "Advancing the systematics of Araneae: ultraconserved elements phylogenomics demonstrates the non-monophyly of Miturgidae Simon, 1886 and supports the Familial Rank of Systariidae Deeleman-Reinhold, 2001",
+      "year": "2026",
+      "first_author": "Li",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-018",
+      "reference_number": "18",
+      "original_citation": "[18] Wolff J O, Kelly M B J, Cala-Riquelme F, et al. A revised classification system of the marronoid clade of spiders (Araneae), based on dense sampling phylogenomics and comparative morphology[J]. Cladistics, 2026: 1-134. DOI: 10.1111/cla.70057.",
+      "title": "A revised classification system of the marronoid clade of spiders (Araneae), based on dense sampling phylogenomics and comparative morphology",
+      "year": "2026",
+      "first_author": "Wolff",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-019",
+      "reference_number": "19",
+      "original_citation": "[19] Bossert S, Murray E A, Almeida E A B, et al. Combining transcriptomes and ultraconserved elements to illuminate the phylogeny of Apidae[J]. Molecular Phylogenetics and Evolution, 2018 (accepted manuscript). DOI: 10.1016/j.ympev.2018.10.012.",
+      "title": "Combining transcriptomes and ultraconserved elements to illuminate the phylogeny of Apidae",
+      "year": "2018",
+      "first_author": "Bossert",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-020",
+      "reference_number": "20",
+      "original_citation": "[20] Du S, Ding Y, Li H, et al. Construction of a phylogenetic matrix: scripts and guidelines for phylogenomics[J]. Zoological Systematics, 2023, 48(2): 107-116.",
+      "title": "Construction of a phylogenetic matrix: scripts and guidelines for phylogenomics",
+      "year": "2023",
+      "first_author": "Du",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-021",
+      "reference_number": "21",
+      "original_citation": "[21] Pierce M P, Worthington B M, Han S, et al. Phylogenomics redefines the evolutionary history of mosquitoes[J]. Proceedings of the National Academy of Sciences, 2025, 122(42): e2519291122.",
+      "title": "Phylogenomics redefines the evolutionary history of mosquitoes",
+      "year": "2025",
+      "first_author": "Pierce",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-022",
+      "reference_number": "22",
+      "original_citation": "[22] Liu P F, He Y X, Di Y X, et al. The uplift of the Qinghai-Xizang Plateau and global climate cooling triggered spatiotemporal evolution of Lonicera (Caprifoliaceae)[J]. Journal of Systematics and Evolution, 2026. DOI: 10.1111/jse.70061.",
+      "title": "The uplift of the Qinghai-Xizang Plateau and global climate cooling triggered spatiotemporal evolution of Lonicera (Caprifoliaceae)",
+      "year": "2026",
+      "first_author": "Liu",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-023",
+      "reference_number": "23",
+      "original_citation": "[23] Vazyme Biotech Co., Ltd. VAHTS Universal V10 RNA-seq Library Prep Kit (Premixed Version), NR616, instruction for use, version 24.1[Z]. Vazyme Biotech Co., Ltd., 2024.",
+      "title": "VAHTS Universal V10 RNA-seq Library Prep Kit (Premixed Version), NR616, instruction for use, version 24.1",
+      "year": "2024",
+      "first_author": "Vazyme Biotech Co.",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-024",
+      "reference_number": "24",
+      "original_citation": "[24] Li F, Yang H, Zhang Y, et al. An ancient genome duplication event drives the development and evolution of spinnerets in spiders[J]. Science Advances, 2026, 12: eadw2173.",
+      "title": "An ancient genome duplication event drives the development and evolution of spinnerets in spiders",
+      "year": "2026",
+      "first_author": "Li",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    },
+    {
+      "id": "ref-025",
+      "reference_number": "25",
+      "original_citation": "[25] Jiao B, Wei M, Niu G, et al. Global phylogeny and taxonomy of Artemisia[J]. Nature Communications, 2025, 16: 8648.",
+      "title": "Global phylogeny and taxonomy of Artemisia",
+      "year": "2025",
+      "first_author": "Jiao",
+      "parser": {
+        "title": true,
+        "first_author": true,
+        "year": true,
+        "journal": true,
+        "volume": true,
+        "issue": true,
+        "pages": true,
+        "doi": true,
+        "publication_type": true
+      },
+      "parse_errors": [],
+      "expected_wsc_status": null,
+      "expected_scholar_status": null,
+      "expected_combined_status": null,
+      "sources": {
+        "wsc": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        }
+      },
+      "wsc_status": null,
+      "scholar_status": null,
+      "actual_combined_status": null
+    }
+  ]
+}

@@ -1,8 +1,11 @@
 import type {
+  ConfigStatus,
   DashboardStats,
   ImportResult,
+  PreviewResult,
   Reference,
   ReferenceDetail,
+  Review,
   Run,
 } from './types'
 
@@ -23,9 +26,16 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  configStatus: () => request<ConfigStatus>('/config/status'),
   dashboard: () => request<DashboardStats>('/dashboard'),
   references: () => request<Reference[]>('/references'),
   reference: (id: number) => request<ReferenceDetail>(`/references/${id}`),
+  previewText: (text: string) =>
+    request<PreviewResult>('/references/preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    }),
   importText: (text: string, sourceFile = 'pasted text') =>
     request<ImportResult>('/references', {
       method: 'POST',
@@ -42,6 +52,18 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reference_ids: referenceIds, sources }),
+    }),
+  updateReference: (id: number, payload: Partial<Reference>) =>
+    request<Reference>(`/references/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  createReview: (id: number, payload: { source?: string | null; candidate_id?: number | null; decision: string; note?: string | null; reviewer?: string | null }) =>
+    request<Review>(`/references/${id}/reviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
     }),
   run: (id: number) => request<Run>(`/verification/runs/${id}`),
   cancelRun: (id: number) =>

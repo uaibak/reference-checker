@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>World Spider Catalog</title>
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="x7WkUotb960TBzuRdlsYDzhD8ZW3A2IxUQEihNBQ">
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css">
+    <base href="https://wsc.nmbe.ch/">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-M908TS7DG6"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-M908TS7DG6');
+    </script>
+</head>
+<body>
+<nav class="navbar is-dark">
+    <div class="navbar-brand">
+        <a class="navbar-item" href="/">
+            World Spider Catalog
+        </a>
+        <div class="navbar-burger burger" data-target="navbar-wca">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+    <div id="navbar-wca" class="navbar-menu">
+        <div class="navbar-start">
+            <a class="navbar-item" href="https://wsc.nmbe.ch/families">
+                Families
+            </a>
+            <a class="navbar-item" href="https://wsc.nmbe.ch/advancedsearch">
+                Search
+            </a>
+            <a class="navbar-item" href="https://wsc.nmbe.ch/bibliography">
+                Bibliography
+            </a>
+            <a class="navbar-item" href="https://wsc.nmbe.ch/statistics">
+                Statistics
+            </a>
+            <a class="navbar-item" href="/resources/fossils/Fossils24.5.pdf">
+                Fossils
+            </a>
+            <div class="navbar-item has-dropdown is-hoverable">
+                <a class="navbar-link" href="#">
+                    WSCA
+                </a>
+                <div class="navbar-dropdown is-boxed">
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/wsca-about">
+                        About
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/user/register">
+                        Membership
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/wsca-activities">
+                        Activities
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/pdfupload">
+                        Upload PDF
+                    </a>
+                </div>
+            </div>
+            <a class="navbar-item" href="https://wsc.nmbe.ch/content/association">
+                Association
+            </a>
+            <div class="navbar-item has-dropdown is-hoverable">
+                <a class="navbar-link" href="#">
+                    more
+                </a>
+                <div class="navbar-dropdown is-boxed">
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/logs">
+                        Logs
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/archive">
+                        Archive
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/introduction">
+                        Introduction
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/contact">
+                        Contact
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/faq">
+                        FAQ
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/boards">
+                        Boards
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/sponsors">
+                        Sponsors
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/taxresources">
+                        Taxonomic Resources
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/dataresources">
+                        Data Resources
+                    </a>
+                    <a class="navbar-item" href="https://wsc.nmbe.ch/content/literature-about-wsc">
+                        Literature about WSC
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="navbar-end">
+    <div class="navbar-item">
+                    <div class="field is-grouped">
+                <p class="control">
+                    <a class="button is-primary"
+                       href="https://wsc.nmbe.ch/user/login">
+                        <span>Login</span>
+                    </a>
+                </p>
+            </div>
+            </div>
+</div>
+    </div>
+</nav>
+
+
+<div style="min-height:75vh;">
+        <section class="section references">
+        <div class="container"><h4 class="title is-4 is-flex is-align-items-center">
+                <span>WSC Bibliography</span>
+
+                <form action="https://wsc.nmbe.ch/bibliography/search/download" method="GET" class="ml-2">
+                    <input type="hidden" name="bAuthors"        value="">
+                    <input type="hidden" name="bTitle"          value="&quot;A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)&quot;">
+                    <input type="hidden" name="bTaxonIncluded"  value="">
+                    <input type="hidden" name="bYear"           value="">
+                    <input type="hidden" name="bPublisher"      value="">
+                    <button type="submit"
+                            class="button is-link"
+                            style="font-size: 12px; margin-top: 0px;">
+                        Download list of missing PDFs (0)
+                    </button>
+                </form>
+            </h4>
+
+            <div class="columns">
+                <div class="column">
+                    <form action="https://wsc.nmbe.ch/bibliography/search" method="GET" role="search">
+    <div class="columns">
+        <div class="column">
+            <div class="field">
+                <label class="label">Author</label>
+                <div class="control">
+                    <input class="input" type="text" name="bAuthors" value="" placeholder="Author(s)">
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Title</label>
+                <div class="control">
+                    <input class="input" type="text" name="bTitle" value="&quot;A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)&quot;" placeholder="Title">
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Taxon included <small>(Valid taxa only, genus or species name)</small></label>
+                <div class="control">
+                    <input class="input" type="text" name="bTaxonIncluded" value="" placeholder="Genus or species">
+                </div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="field">
+                <label class="label">Year</label>
+                <div class="control">
+                    <input class="input" name="bYear" value="" type="text" placeholder="Year">
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">Journal / Publisher</label>
+                <div class="control">
+                    <input class="input" name="bPublisher" value="" type="text" placeholder="Journal/Publisher">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="columns">
+        <div class="column">
+            <div class="field">
+                <div class="control">
+                    <input type="submit" class="button is-link" value="Search">
+                    <a href="https://wsc.nmbe.ch/bibliography" class="button is-info is-light is-pulled-right">Clear</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="field">
+                <small>
+                    <span><b>Author</b>: Use + for multiple authors, * for wildcard queries and " " for exact search (e.g., "Koch C L" + Beren*)</span><br>
+                    <span><b>Year</b>: use '-' to search for a range e.g. 2010-2014, max. range: 30 years</span>
+                </small>
+            </div>
+        </div>
+    </div>
+</form>
+                    <hr>
+                                            <h5 class="title is-5">Search results
+                            <span class="is-size-6">
+                            1
+                            to 1
+                            of 1 reference
+                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sort by year:
+                            <a href="https://wsc.nmbe.ch/bibliography/search?bTitle=%22A%20total%20evidence%20phylogenetic%20analysis%20of%20the%20spider%20family%20Linyphiidae%20%28Araneae%2C%20Araneoidea%29%22&amp;sort=asc">Ascending</a> |
+                            <a href="https://wsc.nmbe.ch/bibliography/search?bTitle=%22A%20total%20evidence%20phylogenetic%20analysis%20of%20the%20spider%20family%20Linyphiidae%20%28Araneae%2C%20Araneoidea%29%22&amp;sort=desc">Descending</a>
+                        </span>
+                        </h5>
+                        
+                                        <div>
+                        <p>
+        Silva-Moreira, T. da, Kulkarni, S. & Hormiga, G. <strong>(2025)</strong>. A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea). <i>Zootaxa</i> <b>5685</b>(1): 1-78. doi: <a href="https://doi.org/10.11646/zootaxa.5685.1.1" target="_blank">10.11646/zootaxa.5685.1.1</a> <a href="https://wsc.nmbe.ch/user/login?refId=18681"><i class="fas fa-file-pdf" style="text-indent:0;"></i></a>
+        -- <a title="Show included taxa" href=https://wsc.nmbe.ch/refincluded/18681>Show included taxa</a>
+    </p>
+    <hr>
+                    </div>
+                    
+                </div>
+                <div class="column is-one-quarter">
+                    <aside class="references-year-filter">
+    <p class="references-year-filter__title">References by year</p>
+    <ul class="references-year-filter__list">
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1757&amp;to=1897"
+                   class="references-year-filter__item">
+                    1757-1897
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1898&amp;to=1934"
+                   class="references-year-filter__item">
+                    1898-1934
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1935&amp;to=1959"
+                   class="references-year-filter__item">
+                    1935-1959
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1960&amp;to=1969"
+                   class="references-year-filter__item">
+                    1960-1969
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1970&amp;to=1980"
+                   class="references-year-filter__item">
+                    1970-1980
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1981&amp;to=1987"
+                   class="references-year-filter__item">
+                    1981-1987
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1988&amp;to=1991"
+                   class="references-year-filter__item">
+                    1988-1991
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1992&amp;to=1995"
+                   class="references-year-filter__item">
+                    1992-1995
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=1996&amp;to=1999"
+                   class="references-year-filter__item">
+                    1996-1999
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=2000&amp;to=2004"
+                   class="references-year-filter__item">
+                    2000-2004
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=2005&amp;to=2009"
+                   class="references-year-filter__item">
+                    2005-2009
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=2010&amp;to=2014"
+                   class="references-year-filter__item">
+                    2010-2014
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=2015&amp;to=2019"
+                   class="references-year-filter__item">
+                    2015-2019
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=2020&amp;to=2024"
+                   class="references-year-filter__item">
+                    2020-2024
+                </a>
+            </li>
+                                <li>
+                <a href="https://wsc.nmbe.ch/bibliography/by-year?from=2025&amp;to=2026"
+                   class="references-year-filter__item">
+                    2025-2026
+                </a>
+            </li>
+            </ul>
+</aside>
+
+<style>
+    .references-year-filter__title {
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    .references-year-filter__list {
+        list-style: none;
+        margin: 0;
+    }
+    .references-year-filter__item {
+        display: block;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid #dbdbdb;
+        color: #3273dc;
+    }
+    .references-year-filter__item:hover {
+        text-decoration: underline;
+    }
+    .references-year-filter__item.is-active {
+        font-weight: 700;
+    }
+</style>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<section class="hero">
+    <div class="hero-body">
+        <hr>
+        <p class="has-text-centered mb-3 title is-4"><strong>Sponsors</strong></p>
+        <hr>
+        <div class="level">
+            <div class="level-item">
+                <div style="width: 140px">
+                    <a href="https://www.nmbs.ch" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/nmbs.png" alt="NMBS logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 80px">
+                    <a href="http://arachnology.org/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/isa.png" alt="ISA logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 150px">
+                    <a href="http://www.european-arachnology.org/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/ESA.jpg" alt="ESA logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 80px">
+                    <a href="https://www.arachnology.cz/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/logo_czech_arachnological_society.png" alt="AAS logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 140px">
+                    <a href="https://www.americanarachnology.org/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/aas.png" alt="AAS logo">
+                        </figure>
+                    </a>
+                </div>
+            </div><div class="level-item">
+                <div style="width: 80px">
+                    <figure class="image is-fullwidth">
+                        <img src="/sponsorimages/logo_chinese_cociety.png" alt=chinese_cociety">
+                    </figure>
+                </div>
+            </div>
+        </div>
+        <div class="level">
+            <div class="level-item">
+                <div style="width: 80px;">
+                    <a href="https://arages.de/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/arages_small.png" alt="Arages logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 140px;">
+                    <a href="http://www.asfra.fr/Site/Main_public.html" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/asfra.png" alt="Asfra logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 100px;">
+                    <a href="https://britishspiders.org.uk/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/BAS_Logo_new.png" alt="BAS logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 160px">
+                    <a href="https://arachnida.org/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="https://wsc.nmbe.ch/sponsorimages/AIMA_logo.png" alt="AIMA logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 100px;">
+                    <a href="https://belgianspiders.be/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/Logo_ARABEL_new.png" alt="Arabel logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+            <div class="level-item">
+                <div style="width: 80px">
+                    <a href="https://www.aracnofilia.org/" target="_blank">
+                        <figure class="image is-fullwidth">
+                            <img src="/sponsorimages/Aracnofilia.png" alt="Aracnofilia logo">
+                        </figure>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<footer class="footer section">
+    <div class="columns">
+        <div class="column has-text-centered">
+            <div style="width: 150px">
+                <a href="http://www.nmbe.ch/">
+                    <figure class="image is-fullwidth">
+                        <img src="/logos/nmbe_logo_new.png" alt="NMBE logo">
+                    </figure>
+                </a>
+            </div>
+        </div>
+        <div class="column has-text-centered">
+            <p><strong>World Spider Catalog, 2026</strong></p>
+            <p>Natural History Museum Bern</p>
+        </div>
+        <div class="column has-text-centered">
+            <div class="is-pulled-right">
+                <a href="https://twitter.com/NMBern">
+                    <i class="fab fa-twitter has-text-info is-size-2"></i>
+                </a>
+                <a href="https://www.facebook.com/NMBern">
+                    <i class="fab fa-facebook-square has-text-link is-size-2 ml-3"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="/js/app.js"></script>
+<script>
+    $(document).ready(function () {
+        //burger nav
+        $(".navbar-burger").click(function () {
+
+            $(".navbar-burger").toggleClass("is-active");
+            $(".navbar-menu").toggleClass("is-active");
+
+            $(".navbar-item.has-dropdown>.navbar-link").off('click').on('click', function () {
+                $(this).parent().toggleClass('is-active');
+                return false;
+            });
+        });
+    });
+</script>
+<a id="btn-back-to-top">
+    <i class="fas fa-arrow-circle-up is-light is-size-4 is-text-info"></i>
+</a>
+
+<script>
+    var didScroll = false;
+    var backButton = document.getElementById("btn-back-to-top");
+    window.onscroll = function () {
+        didScroll = true;
+    };
+    setInterval(function() {
+        if(didScroll) {
+            didScroll = false;
+            if (document.body.scrollTop > 20 ||
+                document.documentElement.scrollTop > 20) {
+                backButton.style.display = "block";
+            } else {
+                backButton.style.display = "none";
+            }
+        }
+    }, 100);
+
+    backButton.addEventListener("click", backToTop);
+
+    function backToTop() {
+        document.body.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+    }
+</script>
+</body>
+</html>

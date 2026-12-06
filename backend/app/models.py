@@ -94,6 +94,9 @@ class Reference(Base):
     runs: Mapped[list["VerificationRun"]] = relationship(
         secondary=run_references, back_populates="references"
     )
+    reviews: Mapped[list["ReviewDecision"]] = relationship(
+        back_populates="reference", cascade="all, delete-orphan"
+    )
 
 
 class VerificationRun(Base):
@@ -197,6 +200,25 @@ class MatchResult(Base):
 
     run: Mapped[VerificationRun] = relationship(back_populates="matches")
     reference: Mapped[Reference] = relationship(back_populates="matches")
+
+
+class ReviewDecision(Base):
+    __tablename__ = "review_decisions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    reference_id: Mapped[int] = mapped_column(
+        ForeignKey("references.id", ondelete="CASCADE"), nullable=False
+    )
+    source: Mapped[str | None] = mapped_column(String(32))
+    candidate_id: Mapped[int | None] = mapped_column(
+        ForeignKey("candidate_records.id", ondelete="SET NULL")
+    )
+    decision: Mapped[str] = mapped_column(String(32), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    reviewer: Mapped[str | None] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    reference: Mapped[Reference] = relationship(back_populates="reviews")
 
 
 class SearchCache(Base):

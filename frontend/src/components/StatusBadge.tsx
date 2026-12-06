@@ -11,12 +11,40 @@ const toneClasses: Record<Tone, string> = {
   indigo: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200',
 }
 
+const friendly: Record<string, string> = {
+  FOUND: 'Found',
+  'NOT FOUND': 'Not found',
+  'POSSIBLE MATCH': 'Likely match',
+  'MANUAL REVIEW': 'Needs review',
+  'SEARCH ERROR': 'Search failed',
+  'NOT SEARCHED': 'Not searched',
+  SKIPPED: 'Not run',
+  'VERIFIED IN BOTH': 'Verified in both',
+  'VERIFIED IN WSC': 'Verified in WSC',
+  'VERIFIED IN GOOGLE SCHOLAR': 'Verified in Scholar',
+  'VERIFIED IN GOOGLE SCHOLAR; WSC REVIEW': 'Scholar verified · WSC review',
+  'VERIFIED IN WSC; SCHOLAR ERROR': 'WSC verified · Scholar failed',
+  'VERIFIED IN GOOGLE SCHOLAR; WSC ERROR': 'Scholar verified · WSC failed',
+  'NOT LOCATED IN EITHER SOURCE': 'Not found in either source',
+  'NOT LOCATED IN SEARCHED SOURCE': 'Not found in searched source',
+  'VERIFICATION INCOMPLETE': 'Incomplete',
+  'MANUAL REVIEW REQUIRED': 'Needs review',
+  'PARTIALLY VERIFIED': 'Partially verified',
+  PENDING: 'Pending',
+  RUNNING: 'Running',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+  ACCEPT: 'Accepted',
+  REJECT: 'Rejected',
+  UNCERTAIN: 'Uncertain',
+}
+
 function toneFor(status: string): Tone {
   const value = status.toUpperCase()
-  if (value.includes('SEARCH ERROR') || value.includes('INCOMPLETE')) return 'rose'
-  if (value.includes('MANUAL') || value.includes('POSSIBLE') || value.includes('PARTIAL')) return 'amber'
-  if (value === 'FOUND' || value.includes('VERIFIED')) return 'green'
-  if (value.includes('NOT FOUND') || value.includes('NOT LOCATED')) return 'slate'
+  if (value.includes('SEARCH ERROR') || value.includes('INCOMPLETE') || value.includes('ERROR')) return 'rose'
+  if (value.includes('MANUAL') || value.includes('POSSIBLE') || value.includes('PARTIAL') || value === 'UNCERTAIN') return 'amber'
+  if (value === 'FOUND' || value.includes('VERIFIED') || value === 'ACCEPT' || value === 'COMPLETED') return 'green'
+  if (value.includes('NOT FOUND') || value.includes('NOT LOCATED') || value === 'REJECT') return 'slate'
   if (value === 'NOT SEARCHED' || value === 'PENDING' || value === 'SKIPPED') return 'gray'
   return 'indigo'
 }
@@ -29,12 +57,13 @@ function iconFor(tone: Tone) {
   return <Clock className="h-3 w-3" />
 }
 
-export default function StatusBadge({ status }: { status: string }) {
+export default function StatusBadge({ status, compact = false }: { status: string; compact?: boolean }) {
   const tone = toneFor(status)
+  const label = friendly[status.toUpperCase()] ?? status
   return (
-    <span className={`badge gap-1 ${toneClasses[tone]}`} title={status}>
+    <span className={`badge gap-1 ${toneClasses[tone]}`} title={`${status} — ${label}`}>
       {iconFor(tone)}
-      <span className="max-w-[190px] truncate">{status}</span>
+      <span className={compact ? 'max-w-[120px] truncate' : 'max-w-[190px] truncate'}>{label}</span>
     </span>
   )
 }

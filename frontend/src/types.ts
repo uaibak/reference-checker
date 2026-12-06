@@ -82,12 +82,24 @@ export interface Reference {
   scholar_match?: string | null
   combined_status: string
   similarity: number
+  review_status?: string | null
+}
+
+export interface Review {
+  id: number
+  source?: string | null
+  candidate_id?: number | null
+  decision: string
+  note?: string | null
+  reviewer?: string | null
+  created_at: string
 }
 
 export interface ReferenceDetail extends Reference {
   attempts: Attempt[]
   candidates: Candidate[]
   matches: Match[]
+  reviews: Review[]
 }
 
 export interface Run {
@@ -116,8 +128,45 @@ export interface DashboardStats {
   latest_run: Run | null
 }
 
+export interface DuplicateInfo {
+  index: number
+  reference_number?: string | null
+  original_citation: string
+  matched_id?: number | null
+  matched_reference_number?: string | null
+  reason: string
+}
+
 export interface ImportResult {
   batch_id: string
   count: number
   references: Reference[]
+  skipped_duplicates: DuplicateInfo[]
+}
+
+export interface ConfigStatus {
+  app_env: string
+  source_mode: string
+  wsc_adapter: string
+  scholar_adapter: string
+  scholar_provider: string
+  scholar_key_configured: boolean
+}
+
+export interface PreviewReference {
+  reference_number?: string | null
+  original_citation: string
+  title?: string | null
+  first_author?: string | null
+  year?: string | null
+  journal?: string | null
+  doi?: string | null
+  needs_review: boolean
+  parse_notes: string[]
+}
+
+export interface PreviewResult {
+  count: number
+  references: PreviewReference[]
+  duplicates: DuplicateInfo[]
 }
