@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Tooling / editors
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.idea/
+*.swp
