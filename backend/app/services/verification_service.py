@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.adapters.factory import get_adapter
+from app.adapters.registry import source_keys
 from app.database import SessionLocal
 from app.models import (
     CandidateRecord,
@@ -19,7 +20,7 @@ from app.models import (
     VerificationRun,
 )
 from app.schemas import VerificationRunCreate
-from app.services.matching_engine import combined_status, select_best, source_status
+from app.services.matching_engine import combined_status_many, select_best, source_status
 from app.services.source_base import SearchAttemptResult, SourceSearchResult
 
 _tasks: dict[int, asyncio.Task] = {}
@@ -44,7 +45,11 @@ def reference_to_dict(reference: Reference) -> dict:
 
 
 def start_verification(db: Session, payload: VerificationRunCreate) -> VerificationRun:
-    sources = [s.lower() for s in payload.sources if s.lower() in ("wsc", "scholar")]
+    sources = [source.lower() for source in payload.sources]
+    valid_sources = set(source_keys())
+    unknown = [source for source in sources if source not in valid_sources]
+    if unknown:
+        raise ValueError(f"Unknown source(s): {', '.join(unknown)}")
     if not sources:
         raise ValueError("At least one source must be selected")
 
@@ -146,9 +151,11 @@ async def _run_verification(run_id: int, reference_ids: list[int], sources: list
                 if state[0] == SourceStatus.SEARCH_ERROR:
                     run.error_count += 1
 
-            wsc_state = source_states.get("wsc", (SourceStatus.SKIPPED, 0.0))
-            scholar_state = source_states.get("scholar", (SourceStatus.SKIPPED, 0.0))
-            final_status = combined_status(wsc_state[0], scholar_state[0])
+            selected_statuses = {
+                source: state[0]
+                for source, state in source_states.items()
+            }
+            final_status = combined_status_many(selected_statuses)
             for match in db.scalars(
                 select(MatchResult).where(
                     MatchResult.run_id == run_id, MatchResult.reference_id == reference_id

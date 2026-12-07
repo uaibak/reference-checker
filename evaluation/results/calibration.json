@@ -1,0 +1,8 @@
+{
+  "a": 1.0,
+  "b": 0.0,
+  "version": "platt-v1",
+  "samples": 2,
+  "trained_at": "2026-12-07T11:12:58.962716+00:00",
+  "status": "insufficient_labels"
+}

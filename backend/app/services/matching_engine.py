@@ -10,6 +10,7 @@ from rapidfuzz import fuzz
 
 from app.config import get_settings
 from app.models import CombinedStatus, SourceStatus
+from app.services.confidence_calibration import calibrate_confidence
 from app.services.reference_parser import (
     DOI_RE,
     first_author_surname,
@@ -27,6 +28,7 @@ class CandidateEvaluation:
     year_match: bool = False
     doi_match: bool = False
     confidence: float = 0.0
+    raw_confidence: float = 0.0
     status: str = "WEAK"
     evidence: list[dict[str, Any]] = field(default_factory=list)
     differences: list[str] = field(default_factory=list)
@@ -40,6 +42,7 @@ class CandidateEvaluation:
             "year_match": self.year_match,
             "doi_match": self.doi_match,
             "confidence": self.confidence,
+            "raw_confidence": self.raw_confidence,
             "status": self.status,
             "evidence": self.evidence,
             "differences": self.differences,
@@ -174,6 +177,9 @@ def evaluate_candidate(reference: dict[str, Any], candidate: dict[str, Any]) -> 
         (ref_doi and cand_doi and not doi_hit) or (ref_year and cand_year and not evaluation.year_match)
     ):
         evaluation.status = SourceStatus.MANUAL_REVIEW
+
+    evaluation.raw_confidence = evaluation.confidence
+    evaluation.confidence = round(calibrate_confidence(evaluation.confidence), 4)
     return evaluation
 
 
@@ -232,4 +238,28 @@ def combined_status(wsc_status: str, scholar_status: str) -> str:
         return CombinedStatus.NOT_LOCATED_IN_SEARCHED
     if possible in (wsc_status, scholar_status) or review in (wsc_status, scholar_status):
         return CombinedStatus.MANUAL_REVIEW_REQUIRED
+    return CombinedStatus.PARTIAL
+
+
+def combined_status_many(statuses: dict[str, str]) -> str:
+    """Generalize the status matrix to any number of selected sources."""
+    if set(statuses) == {"wsc", "scholar"}:
+        return combined_status(statuses["wsc"], statuses["scholar"])
+
+    values = list(statuses.values()) or [SourceStatus.SKIPPED]
+    found = [source for source, status in statuses.items() if status == SourceStatus.FOUND]
+    if found:
+        if len(found) == len(statuses):
+            return "VERIFIED IN ALL SELECTED SOURCES"
+        if len(found) == 1:
+            label = "GOOGLE SCHOLAR" if found[0] == "scholar" else found[0].upper()
+            return f"VERIFIED IN {label}"
+        return f"VERIFIED IN {len(found)} SOURCES"
+
+    if SourceStatus.SEARCH_ERROR in values:
+        return CombinedStatus.VERIFICATION_INCOMPLETE
+    if SourceStatus.MANUAL_REVIEW in values or SourceStatus.POSSIBLE_MATCH in values:
+        return CombinedStatus.MANUAL_REVIEW_REQUIRED
+    if all(status == SourceStatus.NOT_FOUND for status in values):
+        return "NOT LOCATED IN SELECTED SOURCES"
     return CombinedStatus.PARTIAL

@@ -10,8 +10,9 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import CandidateRecord, MatchResult, Reference, SearchAttempt
-from app.services.matching_engine import combined_status as compute_combined_status
+from app.adapters.registry import source_keys
+from app.models import CandidateRecord, MatchResult, Reference, SearchAttempt, VerificationRun, run_references
+from app.services.matching_engine import combined_status_many
 
 
 def _latest_matches(db: Session) -> dict[tuple[int, str], MatchResult]:
@@ -22,25 +23,74 @@ def _latest_matches(db: Session) -> dict[tuple[int, str], MatchResult]:
     return matches
 
 
+def _latest_run_sources(db: Session) -> dict[int, list[str]]:
+    rows = db.execute(
+        select(run_references.c.reference_id, VerificationRun.sources)
+        .select_from(run_references)
+        .join(VerificationRun, VerificationRun.id == run_references.c.run_id)
+        .order_by(VerificationRun.id.desc())
+    )
+    result: dict[int, list[str]] = {}
+    for reference_id, sources in rows:
+        result.setdefault(reference_id, list(sources or []))
+    return result
+
+
+def _latest_run_ids(db: Session) -> dict[int, int]:
+    rows = db.execute(
+        select(run_references.c.reference_id, VerificationRun.id)
+        .select_from(run_references)
+        .join(VerificationRun, VerificationRun.id == run_references.c.run_id)
+        .order_by(VerificationRun.id.desc())
+    )
+    result: dict[int, int] = {}
+    for reference_id, run_id in rows:
+        result.setdefault(reference_id, run_id)
+    return result
+
+
 def build_reference_rows(db: Session) -> list[dict]:
     matches = _latest_matches(db)
+    run_sources = _latest_run_sources(db)
+    run_ids = _latest_run_ids(db)
+    registered_sources = source_keys()
     references = db.scalars(select(Reference).order_by(Reference.id))
     rows: list[dict] = []
     for reference in references:
-        wsc = matches.get((reference.id, "wsc"))
-        scholar = matches.get((reference.id, "scholar"))
+        selected = run_sources.get(reference.id)
+
+        def included(source: str) -> bool:
+            return selected is None or source in selected
+
+        wsc = matches.get((reference.id, "wsc")) if included("wsc") else None
+        scholar = matches.get((reference.id, "scholar")) if included("scholar") else None
+        source_matches = {
+            source: match
+            for (reference_id, source), match in matches.items()
+            if reference_id == reference.id and included(source)
+        }
+        recent_run_id = run_ids.get(reference.id)
         candidates = db.scalars(
-            select(CandidateRecord).where(CandidateRecord.reference_id == reference.id)
-        )
-        attempts = db.scalars(
-            select(SearchAttempt).where(SearchAttempt.reference_id == reference.id)
-        )
-        combined = reference.manual_combined_status or (
-            compute_combined_status(
-                wsc.source_status if wsc else "NOT SEARCHED",
-                scholar.source_status if scholar else "NOT SEARCHED",
+            select(CandidateRecord).where(
+                CandidateRecord.reference_id == reference.id,
+                CandidateRecord.run_id == recent_run_id,
             )
-            if (wsc or scholar)
+        ).all() if recent_run_id else []
+        attempts = db.scalars(
+            select(SearchAttempt).where(
+                SearchAttempt.reference_id == reference.id,
+                SearchAttempt.run_id == recent_run_id,
+            )
+        ).all() if recent_run_id else []
+        source_statuses = {
+            source: source_matches[source].source_status if source in source_matches else "NOT SEARCHED"
+            for source in registered_sources
+        }
+        combined = reference.manual_combined_status or (
+            combined_status_many(
+                {source: match.source_status for source, match in source_matches.items()}
+            )
+            if source_matches
             else "PENDING"
         )
         rows.append(
@@ -61,10 +111,14 @@ def build_reference_rows(db: Session) -> list[dict]:
                 "needs_review": reference.needs_review,
                 "wsc_status": wsc.source_status if wsc else "NOT SEARCHED",
                 "scholar_status": scholar.source_status if scholar else "NOT SEARCHED",
+                **{f"{source}_status": status for source, status in source_statuses.items()},
+                "source_statuses": json.dumps(source_statuses, ensure_ascii=False),
                 "combined_status": combined,
-                "similarity": max(wsc.confidence if wsc else 0, scholar.confidence if scholar else 0),
+                "similarity": max((match.confidence for match in source_matches.values()), default=0),
                 "differences": "; ".join(
-                    list((wsc.differences or []) if wsc else []) + list((scholar.differences or []) if scholar else [])
+                    difference
+                    for match in source_matches.values()
+                    for difference in (match.differences or [])
                 ),
                 "candidate_urls": " | ".join(
                     url for candidate in candidates if (url := candidate.url)

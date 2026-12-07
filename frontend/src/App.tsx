@@ -12,6 +12,7 @@ import type {
   Reference,
   ReferenceDetail as Detail,
   Run,
+  SourceInfo,
 } from './types'
 
 type Tab = 'overview' | 'import' | 'triage'
@@ -24,7 +25,8 @@ export default function App() {
   const [latestRun, setLatestRun] = useState<Run | null>(null)
   const [text, setText] = useState('')
   const [preview, setPreview] = useState<PreviewResult | null>(null)
-  const [sources, setSources] = useState<string[]>(['wsc', 'scholar'])
+  const [availableSources, setAvailableSources] = useState<SourceInfo[]>([])
+  const [sources, setSources] = useState<string[]>([])
   const [lastBatchIds, setLastBatchIds] = useState<number[]>([])
   const [detail, setDetail] = useState<Detail | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -53,6 +55,22 @@ export default function App() {
   useEffect(() => { void refresh() }, [refresh])
 
   useEffect(() => {
+    let cancelled = false
+    api.sources()
+      .then((data) => {
+        if (cancelled) return
+        setAvailableSources(data)
+        setSources((current) => current.length
+          ? current
+          : data.filter((source) => source.default_selected && source.configured).map((source) => source.key))
+      })
+      .catch((cause) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Unable to load sources')
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
     if (latestRun?.status !== 'RUNNING') return
     const timer = window.setInterval(() => void refresh(), 1200)
     return () => window.clearInterval(timer)
@@ -67,6 +85,8 @@ export default function App() {
   }, [detail?.id, latestRun?.status])
 
   const toggleSource = (source: string) => {
+    const info = availableSources.find((item) => item.key === source)
+    if (info && !info.configured) return
     setSources((current) =>
       current.includes(source) ? current.filter((item) => item !== source) : [...current, source],
     )
@@ -191,7 +211,11 @@ export default function App() {
             <span className="rounded-lg bg-indigo-600 p-2 text-white"><FileText className="h-5 w-5" /></span>
             <div>
               <h1 className="text-base font-semibold text-slate-900">Reference Checker</h1>
-              <p className="text-xs text-slate-500">WSC · Google Scholar</p>
+              <p className="text-xs text-slate-500">
+                {availableSources.length
+                  ? `${availableSources.length} source${availableSources.length === 1 ? '' : 's'} registered`
+                  : 'Loading sources…'}
+              </p>
             </div>
           </div>
           <nav className="flex items-center gap-1 rounded-lg bg-slate-100 p-1" aria-label="Main navigation">
@@ -234,7 +258,7 @@ export default function App() {
 
         {tab === 'overview' && (
           <>
-            <Dashboard stats={stats} config={config} onOpenTriage={() => setTab('triage')} />
+            <Dashboard stats={stats} config={config} sources={availableSources} onOpenTriage={() => setTab('triage')} />
             <ProgressPanel run={latestRun} references={references} />
           </>
         )}
@@ -244,6 +268,7 @@ export default function App() {
             text={text}
             setText={setText}
             sources={sources}
+            availableSources={availableSources}
             onToggleSource={toggleSource}
             preview={preview}
             onPreview={handlePreview}
@@ -261,6 +286,7 @@ export default function App() {
           <TriageWorkbench
             references={references}
             detail={detail}
+            availableSources={availableSources}
             onSelect={handleSelect}
             onDecision={handleDecision}
             onReRun={handleReRun}

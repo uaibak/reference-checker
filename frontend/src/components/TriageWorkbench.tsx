@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, Check, ChevronRight, Download, ExternalLink, Keyboard, RefreshCw, Search, X } from 'lucide-react'
-import type { Candidate, Match, Reference, ReferenceDetail, Review } from '../types'
+import type { Attempt, Candidate, Match, Reference, ReferenceDetail, Review, SourceInfo } from '../types'
 import StatusBadge from './StatusBadge'
 
 type Queue = 'all' | 'review' | 'verified' | 'errors' | 'notfound'
@@ -8,6 +8,7 @@ type Queue = 'all' | 'review' | 'verified' | 'errors' | 'notfound'
 interface Props {
   references: Reference[]
   detail: ReferenceDetail | null
+  availableSources: SourceInfo[]
   onSelect: (id: number) => void
   onDecision: (id: number, source: string | null, candidateId: number | null, decision: string, note: string) => void
   onReRun: (ids: number[]) => void
@@ -24,7 +25,8 @@ const queues: { id: Queue; label: string; hint: string }[] = [
 ]
 
 function queueFor(reference: Reference): Queue[] {
-  const status = `${reference.combined_status} ${reference.wsc_status} ${reference.scholar_status}`.toUpperCase()
+  const sourceStatuses = Object.values(reference.source_results ?? {}).map((item) => item.status)
+  const status = `${reference.combined_status} ${sourceStatuses.join(' ')}`.toUpperCase()
   const result: Queue[] = ['all']
   if (reference.needs_review || status.includes('MANUAL') || status.includes('POSSIBLE') || status.includes('PARTIAL') || status.includes('REVIEW')) result.push('review')
   if (status.includes('VERIFIED')) result.push('verified')
@@ -38,18 +40,43 @@ function bestCandidate(detail: ReferenceDetail | null, source: string): { candid
   const match = detail.matches.find((item) => item.source === source) ?? null
   const candidate = match?.selected_candidate_id
     ? detail.candidates.find((item) => item.id === match.selected_candidate_id) ?? null
-    : detail.candidates.find((item) => item.source === source) ?? null
+    : null
   return { candidate, match }
 }
 
-function EvidenceTable({ detail }: { detail: ReferenceDetail }) {
-  const rows = detail.matches.flatMap((match) => match.evidence)
+function labelFor(source: string, sources: SourceInfo[]) {
+  const known = sources.find((item) => item.key === source)?.label
+  if (known) return known
+  return source.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
+function sourcesForDetail(detail: ReferenceDetail | null, availableSources: SourceInfo[]): string[] {
+  if (!detail) return []
+  const keys = new Set<string>(Object.keys(detail.source_results ?? {}))
+  const ordered = availableSources.filter((source) => keys.has(source.key)).map((source) => source.key)
+  const extras = [...keys].filter((key) => !ordered.includes(key)).sort()
+  return [...ordered, ...extras]
+}
+
+function EvidenceTable({
+  detail,
+  sources,
+  allowedSources,
+}: {
+  detail: ReferenceDetail
+  sources: SourceInfo[]
+  allowedSources: string[]
+}) {
+  const rows = detail.matches
+    .filter((match) => allowedSources.includes(match.source))
+    .flatMap((match) => match.evidence.map((row) => ({ ...row, source: match.source })))
   if (!rows.length) return <p className="text-sm text-slate-500">No evidence recorded.</p>
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200">
       <table className="w-full text-left text-xs">
         <thead className="bg-slate-50 text-slate-500">
           <tr>
+            <th className="px-3 py-2 font-medium">Source</th>
             <th className="px-3 py-2 font-medium">Field</th>
             <th className="px-3 py-2 font-medium">Submitted</th>
             <th className="px-3 py-2 font-medium">Retrieved</th>
@@ -57,7 +84,8 @@ function EvidenceTable({ detail }: { detail: ReferenceDetail }) {
         </thead>
         <tbody className="divide-y divide-slate-100">
           {rows.slice(0, 10).map((row, index) => (
-            <tr key={`${row.field}-${index}`}>
+            <tr key={`${row.source}-${row.field}-${index}`}>
+              <td className="px-3 py-2 font-medium text-indigo-600">{labelFor(row.source, sources)}</td>
               <td className="px-3 py-2 font-medium capitalize text-slate-700">{row.field}</td>
               <td className="max-w-[220px] break-words px-3 py-2 text-slate-600">{row.submitted || '—'}</td>
               <td className="max-w-[220px] break-words px-3 py-2 text-slate-600">{row.retrieved || '—'}</td>
@@ -69,15 +97,72 @@ function EvidenceTable({ detail }: { detail: ReferenceDetail }) {
   )
 }
 
-function SourceCard({ detail, source }: { detail: ReferenceDetail; source: 'wsc' | 'scholar' }) {
+function AttemptList({
+  detail,
+  sources,
+  allowedSources,
+}: {
+  detail: ReferenceDetail
+  sources: SourceInfo[]
+  allowedSources: string[]
+}) {
+  const attempts: Attempt[] = detail.attempts
+    .filter((attempt) => allowedSources.includes(attempt.source))
+    .slice(0, 12)
+  if (!attempts.length) return <p className="text-sm text-slate-500">No search attempts recorded.</p>
+  return (
+    <div className="space-y-2">
+      {attempts.map((attempt) => (
+        <details key={attempt.id} className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
+          <summary className="flex cursor-pointer flex-wrap items-center gap-2">
+            <span className="font-medium text-indigo-600">{labelFor(attempt.source, sources)}</span>
+            <span className="text-slate-500">{attempt.strategy}</span>
+            <StatusBadge status={attempt.status} compact />
+          </summary>
+          <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-slate-500">Query</dt>
+              <dd className="mt-0.5 break-all font-mono text-slate-700">{attempt.query || '—'}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-slate-500">URL</dt>
+              <dd className="mt-0.5 break-all">
+                {attempt.url ? (
+                  <a className="text-indigo-600 hover:underline" href={attempt.url} target="_blank" rel="noreferrer">
+                    {attempt.url}
+                  </a>
+                ) : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-slate-500">Results</dt>
+              <dd className="mt-0.5 text-slate-700">{attempt.result_count} · retries {attempt.retries}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-slate-500">Retrieved</dt>
+              <dd className="mt-0.5 text-slate-700">{attempt.retrieved_at}</dd>
+            </div>
+          </dl>
+          {attempt.error_message && <p className="mt-2 text-rose-700">{attempt.error_message}</p>}
+          {attempt.raw_excerpt && (
+            <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2 text-[11px] text-slate-600">
+              {attempt.raw_excerpt}
+            </pre>
+          )}
+        </details>
+      ))}
+    </div>
+  )
+}
+
+function SourceCard({ detail, source, label }: { detail: ReferenceDetail; source: string; label: string }) {
   const { candidate, match } = bestCandidate(detail, source)
+  const reportedStatus = match?.source_status ?? detail.source_results?.[source]?.status
   return (
     <div className="rounded-lg border border-slate-200 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          {source === 'wsc' ? 'World Spider Catalog' : 'Google Scholar'}
-        </p>
-        {match && <StatusBadge status={match.source_status} compact />}
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+        {reportedStatus && <StatusBadge status={reportedStatus} compact />}
       </div>
       {candidate ? (
         <>
@@ -93,6 +178,9 @@ function SourceCard({ detail, source }: { detail: ReferenceDetail; source: 'wsc'
               </a>
             )}
           </div>
+          {!!match?.differences?.length && (
+            <p className="mt-2 text-[11px] text-amber-700">{match.differences.slice(0, 2).join(' · ')}</p>
+          )}
         </>
       ) : (
         <p className="mt-2 text-sm text-slate-500">No candidate record retrieved.</p>
@@ -104,6 +192,7 @@ function SourceCard({ detail, source }: { detail: ReferenceDetail; source: 'wsc'
 export default function TriageWorkbench({
   references,
   detail,
+  availableSources,
   onSelect,
   onDecision,
   onReRun,
@@ -115,6 +204,15 @@ export default function TriageWorkbench({
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [note, setNote] = useState('')
   const [showHelp, setShowHelp] = useState(false)
+
+  const detailSources = useMemo(
+    () => sourcesForDetail(detail, availableSources),
+    [availableSources, detail],
+  )
+  const acceptSources = useMemo(
+    () => detail ? detailSources.filter((source) => bestCandidate(detail, source).candidate) : [],
+    [detail, detailSources],
+  )
 
   const counts = useMemo(() => {
     const result: Record<Queue, number> = { all: references.length, review: 0, verified: 0, errors: 0, notfound: 0 }
@@ -147,12 +245,15 @@ export default function TriageWorkbench({
         if (next >= 0 && next < visible.length) onSelect(visible[next].id)
       }
       if (!detail) return
-      if (event.key === 'a') onDecision(detail.id, 'wsc', bestCandidate(detail, 'wsc').candidate?.id ?? null, 'ACCEPT', note)
-      if (event.key === 'r') onDecision(detail.id, 'wsc', bestCandidate(detail, 'wsc').candidate?.id ?? null, 'REJECT', note)
+      const primarySource = detailSources.find((source) => bestCandidate(detail, source).candidate) ?? detailSources[0]
+      if (event.key === 'a' && primarySource) {
+        onDecision(detail.id, primarySource, bestCandidate(detail, primarySource).candidate?.id ?? null, 'ACCEPT', note)
+      }
+      if (event.key === 'r') onDecision(detail.id, null, null, 'REJECT', note)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [currentIndex, detail, note, onDecision, onSelect, visible])
+  }, [currentIndex, detail, detailSources, note, onDecision, onSelect, visible])
 
   const toggleSelected = (id: number) => {
     setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
@@ -203,8 +304,8 @@ export default function TriageWorkbench({
           {showHelp && (
             <div className="mt-2 rounded-lg bg-slate-50 p-3 text-[11px] text-slate-600">
               <p><kbd>j</kbd>/<kbd>k</kbd> move</p>
-              <p><kbd>a</kbd> accept WSC candidate</p>
-              <p><kbd>r</kbd> reject WSC candidate</p>
+              <p><kbd>a</kbd> accept best candidate</p>
+              <p><kbd>r</kbd> reject reference</p>
               <p><kbd>?</kbd> toggle help</p>
             </div>
           )}
@@ -247,6 +348,12 @@ export default function TriageWorkbench({
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <StatusBadge status={reference.combined_status} compact />
                     {reference.review_status && <StatusBadge status={reference.review_status} compact />}
+                    {Object.entries(reference.source_results ?? {}).map(([source, result]) => (
+                      <span key={source} className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200">
+                        {labelFor(source, availableSources)}
+                        <StatusBadge status={result.status} compact />
+                      </span>
+                    ))}
                   </div>
                   <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100">
                     <div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.min(100, reference.similarity)}%` }} />
@@ -277,15 +384,34 @@ export default function TriageWorkbench({
 
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">Candidate records</h3>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <SourceCard detail={detail} source="wsc" />
-                  <SourceCard detail={detail} source="scholar" />
-                </div>
+                {detailSources.length ? (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {detailSources.map((source) => (
+                      <SourceCard
+                        key={source}
+                        detail={detail}
+                        source={source}
+                        label={labelFor(source, availableSources)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm text-slate-500">No sources have been run for this reference.</p>
+                )}
               </div>
 
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">Evidence comparison</h3>
-                <div className="mt-3"><EvidenceTable detail={detail} /></div>
+                <div className="mt-3">
+                  <EvidenceTable detail={detail} sources={availableSources} allowedSources={detailSources} />
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Search attempts</h3>
+                <div className="mt-3">
+                  <AttemptList detail={detail} sources={availableSources} allowedSources={detailSources} />
+                </div>
               </div>
 
               <div className="rounded-lg border border-indigo-100 bg-indigo-50 p-4">
@@ -297,12 +423,18 @@ export default function TriageWorkbench({
                   onChange={(event) => setNote(event.target.value)}
                 />
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button className="btn-primary" onClick={() => onDecision(detail.id, 'wsc', bestCandidate(detail, 'wsc').candidate?.id ?? null, 'ACCEPT', note)}>
-                    <Check className="h-4 w-4" /> Accept WSC
-                  </button>
-                  <button className="btn-secondary" onClick={() => onDecision(detail.id, 'scholar', bestCandidate(detail, 'scholar').candidate?.id ?? null, 'ACCEPT', note)}>
-                    <Check className="h-4 w-4" /> Accept Scholar
-                  </button>
+                  {acceptSources.map((source, index) => (
+                    <button
+                      key={source}
+                      className={index === 0 ? 'btn-primary' : 'btn-secondary'}
+                      onClick={() => onDecision(detail.id, source, bestCandidate(detail, source).candidate?.id ?? null, 'ACCEPT', note)}
+                    >
+                      <Check className="h-4 w-4" /> Accept {labelFor(source, availableSources)}
+                    </button>
+                  ))}
+                  {!acceptSources.length && (
+                    <p className="w-full text-xs text-slate-500">No candidate is available to accept.</p>
+                  )}
                   <button className="btn-danger" onClick={() => onDecision(detail.id, null, null, 'REJECT', note)}>
                     <X className="h-4 w-4" /> Reject
                   </button>
@@ -318,7 +450,8 @@ export default function TriageWorkbench({
                   <div className="mt-3 space-y-2">
                     {detail.reviews.map((review: Review) => (
                       <div key={review.id} className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-                        <StatusBadge status={review.decision} compact /> <span>{review.source ?? 'general'}</span>
+                        <StatusBadge status={review.decision} compact />{' '}
+                        <span>{review.source ? labelFor(review.source, availableSources) : 'general'}</span>
                         {review.note && <p className="mt-1">“{review.note}”</p>}
                       </div>
                     ))}

@@ -83,6 +83,7 @@ export interface Reference {
   combined_status: string
   similarity: number
   review_status?: string | null
+  source_results: Record<string, SourceResult>
 }
 
 export interface Review {
@@ -142,6 +143,25 @@ export interface ImportResult {
   count: number
   references: Reference[]
   skipped_duplicates: DuplicateInfo[]
+}
+
+export interface SourceInfo {
+  key: string
+  label: string
+  description: string
+  adapter_type: string
+  capabilities: string[]
+  requires_key: boolean
+  configured: boolean
+  default_selected: boolean
+}
+
+export interface SourceResult {
+  status: string
+  match?: string | null
+  similarity: number
+  confidence: number
+  differences: string[]
 }
 
 export interface ConfigStatus {

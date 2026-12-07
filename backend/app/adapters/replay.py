@@ -7,6 +7,12 @@ import json
 from pathlib import Path
 
 from app.config import get_settings
+from app.adapters.scholarly import (
+    CrossrefAdapter,
+    DataCiteAdapter,
+    OpenAlexAdapter,
+    SemanticScholarAdapter,
+)
 from app.services.google_scholar_client import GoogleScholarClient
 from app.services.wsc_client import WSCClient
 
@@ -30,6 +36,32 @@ class ReplayWSCAdapter(WSCClient):
         if not path.exists():
             raise FixtureMissingError(f"Missing WSC fixture {path.name} for {url}")
         return path.read_text(encoding="utf-8"), 0
+
+
+class _ReplayJSONMixin:
+    source = "scholarly"
+
+    async def _fetch(self, url: str, params: dict, headers: dict) -> dict:
+        path = fixture_path(self.source, fixture_key(url), "json")
+        if not path.exists():
+            raise FixtureMissingError(f"Missing {self.source} fixture {path.name} for {url}")
+        return json.loads(path.read_text(encoding="utf-8"))
+
+
+class ReplayCrossrefAdapter(_ReplayJSONMixin, CrossrefAdapter):
+    source = "crossref"
+
+
+class ReplayOpenAlexAdapter(_ReplayJSONMixin, OpenAlexAdapter):
+    source = "openalex"
+
+
+class ReplayDataCiteAdapter(_ReplayJSONMixin, DataCiteAdapter):
+    source = "datacite"
+
+
+class ReplaySemanticScholarAdapter(_ReplayJSONMixin, SemanticScholarAdapter):
+    source = "semantic_scholar"
 
 
 class ReplayScholarAdapter(GoogleScholarClient):

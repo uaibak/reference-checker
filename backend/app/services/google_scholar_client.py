@@ -45,6 +45,9 @@ class ScholarAccessError(RuntimeError):
 
 class GoogleScholarClient:
     source = "scholar"
+    capabilities = frozenset(
+        {"exact_title", "title_author", "author_year", "doi", "citation"}
+    )
 
     def __init__(self, db: Session):
         self.db = db
@@ -57,15 +60,15 @@ class GoogleScholarClient:
         year = re.sub(r"[^0-9]", "", reference.get("year") or "")[:4]
         doi = (reference.get("doi") or "").strip()
 
-        if title:
+        if title and "exact_title" in self.capabilities:
             queries.append(("exact_title", f'"{title}"'))
-            if first_author:
+            if first_author and "title_author" in self.capabilities:
                 queries.append(("title_author", f'"{title}" {first_author}'))
-        if first_author and year:
+        if first_author and year and "author_year" in self.capabilities:
             queries.append(("author_year", f'"{first_author}" {year}'))
-        if doi:
+        if doi and "doi" in self.capabilities:
             queries.append(("doi", doi))
-        if not queries:
+        if not queries and "citation" in self.capabilities:
             queries.append(("citation", " ".join(str(reference.get("original_citation") or "").split())[:250]))
         return queries
 

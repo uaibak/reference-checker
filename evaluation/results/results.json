@@ -1,12 +1,24 @@
 {
   "summary": {
+    "label_coverage": {
+      "total_references": 25,
+      "sources": {
+        "wsc": 1,
+        "scholar": 1,
+        "crossref": 0,
+        "openalex": 0,
+        "datacite": 0,
+        "semantic_scholar": 0
+      },
+      "combined": 1
+    },
     "metadata": {
-      "generated_at": "2026-12-06T12:00:57.570365+00:00",
+      "generated_at": "2026-12-07T11:12:58.962776+00:00",
       "gold_set": "/Users/uaibak/Work Stuff/reference-checker/evaluation/gold_set.jsonl",
       "source_mode": "replay",
       "scholar_provider": "serpapi",
       "parser_version": "2026-12-06-gbt",
-      "matcher_version": "2026-12-06-evidence-v1",
+      "matcher_version": "2026-12-07-calibration-ready-v1",
       "total_references": 25
     },
     "parser": {
@@ -105,6 +117,82 @@
           "rank1": 1,
           "rank3": 1
         }
+      },
+      "crossref": {
+        "status": {
+          "labelled": 0,
+          "accuracy": 0.0,
+          "per_status": {}
+        },
+        "found": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "fixtures_missing": 0,
+        "rank": {
+          "count": 0,
+          "rank1": 0,
+          "rank3": 0
+        }
+      },
+      "openalex": {
+        "status": {
+          "labelled": 0,
+          "accuracy": 0.0,
+          "per_status": {}
+        },
+        "found": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "fixtures_missing": 0,
+        "rank": {
+          "count": 0,
+          "rank1": 0,
+          "rank3": 0
+        }
+      },
+      "datacite": {
+        "status": {
+          "labelled": 0,
+          "accuracy": 0.0,
+          "per_status": {}
+        },
+        "found": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "fixtures_missing": 0,
+        "rank": {
+          "count": 0,
+          "rank1": 0,
+          "rank3": 0
+        }
+      },
+      "semantic_scholar": {
+        "status": {
+          "labelled": 0,
+          "accuracy": 0.0,
+          "per_status": {}
+        },
+        "found": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.0
+        },
+        "fixtures_missing": 0,
+        "rank": {
+          "count": 0,
+          "rank1": 0,
+          "rank3": 0
+        }
       }
     },
     "combined": {
@@ -121,6 +209,14 @@
       "confusion": {
         "VERIFIED IN BOTH -> VERIFIED IN BOTH": 1
       }
+    },
+    "calibration": {
+      "status": "insufficient_labels",
+      "a": 1.0,
+      "b": 0.0,
+      "version": "platt-v1",
+      "samples": 2,
+      "trained_at": "2026-12-07T11:12:58.962716+00:00"
     }
   },
   "references": [
@@ -145,12 +241,18 @@
       "parse_errors": [],
       "expected_wsc_status": "FOUND",
       "expected_scholar_status": "FOUND",
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": "VERIFIED IN BOTH",
       "sources": {
         "wsc": {
           "status": "FOUND",
           "rank": 1,
           "candidate_count": 1,
+          "confidence": 1.0,
+          "raw_confidence": 1.0,
           "top_candidate": {
             "title": "A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)",
             "authors": [
@@ -169,13 +271,15 @@
             "record_id": "18681",
             "citation_count": null,
             "raw_record": "Silva-Moreira, T. da, Kulkarni, S. & Hormiga, G. (2025) . A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea). Zootaxa 5685 (1): 1-78. doi: 10.11646/zootaxa.5685.1.1 -- Show included taxa",
-            "retrieved_at": "2026-12-06T12:00:56.043444+00:00"
+            "retrieved_at": "2026-12-07T11:12:57.415785+00:00"
           }
         },
         "scholar": {
           "status": "FOUND",
           "rank": 1,
           "candidate_count": 1,
+          "confidence": 1.0,
+          "raw_confidence": 1.0,
           "top_candidate": {
             "title": "A total evidence phylogenetic analysis of the spider family Linyphiidae (Araneae, Araneoidea)",
             "authors": [
@@ -193,12 +297,36 @@
             "record_id": null,
             "citation_count": 3,
             "raw_record": "Linyphiidae, with 634 genera and more than 4,800 species, is the most speciose family of Araneoidea, the ecribellate orb weavers. This study presents a phylogenetic hypothesis of linyphioids (Linyphiidae plus Pimoidae) using a large-scale total evidence approach. We include representatives of all traditional Linyphiidae subfamilies (Stemonyphantinae, Micronetinae, Mynogleninae, Linyphiinae, Erigoninae, Dubiaraneinae, and Ipainae) as well as newly proposed lineages (Mounded Posterior Median Eye (MPME) clade, Pocobletus clade). We integrated nucleotide sequence data from five different markers, two mitochondrial (cytochrome oxidase subunit I, 16S rRNA) and three nuclear (18S rRNA, 28S rRNA and Histone H3) with a set of morphological and behavioral characters. We allocated the character data into eleven different matrices to test the robustness of the phylogenetic signal in our dataset concerning data occupancy, data category, and data completeness across different optimality criteria. The molecular dataset has a total of 294 terminals and a total of 6,835 bps, and the phenotypic matrix has 105 terminals and 256 characters, totaling 305 terminals and 7091 characters. We analyzed our datasets using three different optimality criteria: parsimony, maximum likelihood, and Bayesian inference. We recovered linyphioids as a monophyletic group with strong support. We identified 15 suprageneric monophyletic groups within linyphiids (some of those corresponding to the established subfamilies) whose relationships vary according to the analytical conditions. The linyphiid subfamilies Stemonyphantinae, Erigoninae, and Mynogleninae are monophyletic and well-supported. We revised the circumscription of the subfamilies Lepthyphantinae, Linyphiinae, and the MPME clade to fulfill the monophyly requirement. The Pocobletus clade remains a strongly supported group with the same original composition and is formally recognized as a subfamily (Pocobletinae new subfamily). The subfamilies Dubi",
-            "retrieved_at": "2026-12-06T12:00:56.051518+00:00"
+            "retrieved_at": "2026-12-07T11:12:57.425043+00:00"
           }
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": "FOUND",
       "scholar_status": "FOUND",
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": "VERIFIED IN BOTH"
     },
     {
@@ -222,6 +350,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -233,10 +365,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -260,6 +416,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -271,10 +431,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -298,6 +482,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -309,10 +497,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -336,6 +548,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -347,10 +563,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -374,6 +614,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -385,10 +629,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -412,6 +680,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -423,10 +695,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -450,6 +746,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -461,10 +761,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -488,6 +812,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -499,10 +827,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -526,6 +878,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -537,10 +893,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -564,6 +944,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -575,10 +959,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -602,6 +1010,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -613,10 +1025,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -640,6 +1076,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -651,10 +1091,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -678,6 +1142,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -689,10 +1157,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -716,6 +1208,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -727,10 +1223,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -754,6 +1274,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -765,10 +1289,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -792,6 +1340,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -803,10 +1355,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -830,6 +1406,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -841,10 +1421,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -868,6 +1472,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -879,10 +1487,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -906,6 +1538,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -917,10 +1553,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -944,6 +1604,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -955,10 +1619,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -982,6 +1670,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -993,10 +1685,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -1020,6 +1736,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -1031,10 +1751,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -1058,6 +1802,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -1069,10 +1817,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     },
     {
@@ -1096,6 +1868,10 @@
       "parse_errors": [],
       "expected_wsc_status": null,
       "expected_scholar_status": null,
+      "expected_crossref_status": null,
+      "expected_openalex_status": null,
+      "expected_datacite_status": null,
+      "expected_semantic_scholar_status": null,
       "expected_combined_status": null,
       "sources": {
         "wsc": {
@@ -1107,10 +1883,34 @@
           "status": null,
           "rank": null,
           "candidate_count": 0
+        },
+        "crossref": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "openalex": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "datacite": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
+        },
+        "semantic_scholar": {
+          "status": null,
+          "rank": null,
+          "candidate_count": 0
         }
       },
       "wsc_status": null,
       "scholar_status": null,
+      "crossref_status": null,
+      "openalex_status": null,
+      "datacite_status": null,
+      "semantic_scholar_status": null,
       "actual_combined_status": null
     }
   ]

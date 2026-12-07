@@ -17,18 +17,29 @@ def render_report(summary: dict[str, Any], rows: list[dict[str, Any]]) -> str:
     sources = summary["sources"]
     combined = summary["combined"]
     meta = summary["metadata"]
+    calibration = summary.get("calibration", {})
+    coverage = summary.get("label_coverage", {})
+    coverage_rows = [
+        [source.upper(), count]
+        for source, count in coverage.get("sources", {}).items()
+    ]
+    coverage_rows.append(["Combined", coverage.get("combined", 0)])
 
     out = [
         "# Reference verification evaluation",
         "",
-        f"Generated: `{meta['generated_at']}`  ",
-        f"Gold set: `{meta['gold_set']}`  ",
-        f"Source mode: `{meta['source_mode']}`  ",
-        f"Scholar provider: `{meta['scholar_provider']}`  ",
-        f"Parser version: `{meta['parser_version']}`  ",
+        f"Generated: `{meta['generated_at']}`",
+        f"Gold set: `{meta['gold_set']}`",
+        f"Source mode: `{meta['source_mode']}`",
+        f"Scholar provider: `{meta['scholar_provider']}`",
+        f"Parser version: `{meta['parser_version']}`",
         f"Matcher version: `{meta['matcher_version']}`",
         "",
         f"References evaluated: **{meta['total_references']}**",
+        "",
+        "## Label coverage",
+        "",
+        _table(["Layer", "Labelled references"], coverage_rows),
         "",
         "## Parser accuracy",
         "",
@@ -82,23 +93,36 @@ def render_report(summary: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         [
             "## Combined status",
             "",
-            f"Labelled: **{combined.get('labelled', 0)}**  ",
+            f"Labelled: **{combined.get('labelled', 0)}**",
             f"Accuracy: **{combined.get('accuracy', 0) * 100:.1f}%**",
             "",
-            "## Candidate ranking",
+            "## Confidence calibration",
+            "",
+            f"Status: **{calibration.get('status', 'identity')}**",
+            f"Labelled score pairs: **{calibration.get('samples', 0)}**",
+            f"Parameters: `a={calibration.get('a', 1.0)}`, `b={calibration.get('b', 0.0)}`",
             "",
         ]
     )
-    ranking_rows = []
-    for source, values in sources.items():
-        ranking_rows.append(
+    if calibration.get("status") != "trained":
+        out.extend(
             [
-                source.upper(),
-                values["rank"].get("count", 0),
-                values["rank"].get("rank1", 0),
-                values["rank"].get("rank3", 0),
+                "Calibration was not fitted. Runtime keeps the heuristic confidence scale until "
+                "enough manually labelled source decisions are available.",
+                "",
             ]
         )
+    out.extend(["## Candidate ranking", ""])
+
+    ranking_rows = [
+        [
+            source.upper(),
+            values["rank"].get("count", 0),
+            values["rank"].get("rank1", 0),
+            values["rank"].get("rank3", 0),
+        ]
+        for source, values in sources.items()
+    ]
     out.append(
         _table(
             ["Source", "Labelled", "Accepted @1", "Accepted @3"],
@@ -125,6 +149,30 @@ def render_report(summary: dict[str, Any], rows: list[dict[str, Any]]) -> str:
     else:
         out.append("No parser errors on labelled fields.")
 
+    incomplete_sources = [
+        source
+        for source, count in coverage.get("sources", {}).items()
+        if count < meta["total_references"]
+    ]
+    limitations = [
+        f"- The gold set contains {meta['total_references']} references from a single GB/T 7714 "
+        "style; high parser accuracy is not evidence of generalisation.",
+        "- Labels were curated by a single annotator from the supplied citations, not by "
+        "independent double annotation.",
+    ]
+    if incomplete_sources:
+        limitations.append(
+            "- Source labels are incomplete for: "
+            + ", ".join(source.upper() for source in incomplete_sources)
+            + ". Precision, recall and combined-status accuracy will remain low-coverage until "
+            "more records are manually labelled and their fixtures recorded."
+        )
+    if coverage.get("combined", 0) < meta["total_references"]:
+        limitations.append(
+            "- Combined-status labels are incomplete; combined accuracy is computed only on "
+            "fully labelled references."
+        )
+
     out.extend(
         [
             "",
@@ -136,13 +184,7 @@ def render_report(summary: dict[str, Any], rows: list[dict[str, Any]]) -> str:
             "",
             "## Limitations",
             "",
-            "- The current gold set contains only 25 references from a single GB/T 7714 style; "
-            "100% parser accuracy is not evidence of generalisation.",
-            "- Labels were curated by a single annotator from the supplied citations, not by "
-            "independent double annotation.",
-            "- Source labels are currently available for one reference only. Precision, recall "
-            "and combined-status accuracy will remain low-coverage until more records are "
-            "manually labelled and their fixtures recorded.",
+            *limitations,
         ]
     )
     return "\n".join(out) + "\n"

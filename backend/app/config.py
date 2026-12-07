@@ -30,6 +30,15 @@ class Settings(BaseSettings):
     wsc_base_url: str = "https://wsc.nmbe.ch"
     wsc_use_playwright: bool = False
 
+    crossref_base_url: str = "https://api.crossref.org"
+    crossref_mailto: str | None = None
+    openalex_base_url: str = "https://api.openalex.org"
+    openalex_mailto: str | None = None
+
+    datacite_base_url: str = "https://api.datacite.org"
+    semantic_scholar_base_url: str = "https://api.semanticscholar.org/graph/v1"
+    semantic_scholar_api_key: str | None = None
+
     # Google Scholar: an authorized provider key is required by default.
     scholar_provider: str = "none"  # none | serpapi | serper | direct
     scholar_api_key: str | None = None
@@ -41,6 +50,9 @@ class Settings(BaseSettings):
     title_very_strong: float = 98.0
     title_strong: float = 90.0
     title_possible: float = 75.0
+
+    calibration_path: Path = project_root / "evaluation" / "results" / "calibration.json"
+    apply_calibration: bool = True
 
     llm_api_url: str | None = None
     llm_api_key: str | None = None

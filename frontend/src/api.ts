@@ -7,6 +7,7 @@ import type {
   ReferenceDetail,
   Review,
   Run,
+  SourceInfo,
 } from './types'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -27,6 +28,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   configStatus: () => request<ConfigStatus>('/config/status'),
+  sources: () => request<SourceInfo[]>('/sources'),
   dashboard: () => request<DashboardStats>('/dashboard'),
   references: () => request<Reference[]>('/references'),
   reference: (id: number) => request<ReferenceDetail>(`/references/${id}`),

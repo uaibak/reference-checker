@@ -25,8 +25,10 @@ const friendly: Record<string, string> = {
   'VERIFIED IN GOOGLE SCHOLAR; WSC REVIEW': 'Scholar verified · WSC review',
   'VERIFIED IN WSC; SCHOLAR ERROR': 'WSC verified · Scholar failed',
   'VERIFIED IN GOOGLE SCHOLAR; WSC ERROR': 'Scholar verified · WSC failed',
+  'VERIFIED IN ALL SELECTED SOURCES': 'Verified in all sources',
   'NOT LOCATED IN EITHER SOURCE': 'Not found in either source',
   'NOT LOCATED IN SEARCHED SOURCE': 'Not found in searched source',
+  'NOT LOCATED IN SELECTED SOURCES': 'Not found in selected sources',
   'VERIFICATION INCOMPLETE': 'Incomplete',
   'MANUAL REVIEW REQUIRED': 'Needs review',
   'PARTIALLY VERIFIED': 'Partially verified',
@@ -57,9 +59,22 @@ function iconFor(tone: Tone) {
   return <Clock className="h-3 w-3" />
 }
 
+function friendlyLabel(status: string): string {
+  const upper = status.toUpperCase()
+  if (friendly[upper]) return friendly[upper]
+  const count = upper.match(/^VERIFIED IN (\d+) SOURCES$/)
+  if (count) return `Verified in ${count[1]} sources`
+  const single = upper.match(/^VERIFIED IN ([A-Z ]+)$/)
+  if (single) {
+    const name = single[1].toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())
+    return `Verified in ${name}`
+  }
+  return status
+}
+
 export default function StatusBadge({ status, compact = false }: { status: string; compact?: boolean }) {
   const tone = toneFor(status)
-  const label = friendly[status.toUpperCase()] ?? status
+  const label = friendlyLabel(status)
   return (
     <span className={`badge gap-1 ${toneClasses[tone]}`} title={`${status} — ${label}`}>
       {iconFor(tone)}

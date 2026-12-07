@@ -8,9 +8,17 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.adapters.registry import list_sources
 from app.config import get_settings
 from app.database import get_db
-from app.models import CandidateRecord, MatchResult, Reference, ReviewDecision, VerificationRun
+from app.models import (
+    CandidateRecord,
+    MatchResult,
+    Reference,
+    ReviewDecision,
+    VerificationRun,
+    run_references,
+)
 from app.schemas import (
     ConfigStatus,
     DashboardStats,
@@ -25,11 +33,12 @@ from app.schemas import (
     ReviewCreate,
     ReviewOut,
     RunOut,
+    SourceOut,
     VerificationRunCreate,
 )
 from app.services.duplicate_detector import DuplicateDetector
 from app.services.file_import import UnsupportedFileError, extract_text
-from app.services.matching_engine import combined_status as compute_combined_status
+from app.services.matching_engine import combined_status_many
 from app.services.reference_parser import parse_bibliography
 from app.services.report_service import build_reference_rows, export_report
 from app.services.verification_service import cancel_verification, start_verification
@@ -42,6 +51,19 @@ def _latest_matches(db: Session) -> dict[tuple[int, str], MatchResult]:
     for row in db.scalars(select(MatchResult).order_by(MatchResult.run_id.desc())):
         matches.setdefault((row.reference_id, row.source), row)
     return matches
+
+
+def _latest_run_sources(db: Session) -> dict[int, list[str]]:
+    rows = db.execute(
+        select(run_references.c.reference_id, VerificationRun.sources)
+        .select_from(run_references)
+        .join(VerificationRun, VerificationRun.id == run_references.c.run_id)
+        .order_by(VerificationRun.id.desc())
+    )
+    result: dict[int, list[str]] = {}
+    for reference_id, sources in rows:
+        result.setdefault(reference_id, list(sources or []))
+    return result
 
 
 def _match_label(db: Session, match: MatchResult | None) -> str | None:
@@ -57,10 +79,29 @@ def _match_label(db: Session, match: MatchResult | None) -> str | None:
 
 
 def serialize_reference(
-    reference: Reference, matches: dict[tuple[int, str], MatchResult], db: Session
+    reference: Reference,
+    matches: dict[tuple[int, str], MatchResult],
+    db: Session,
+    run_sources: dict[int, list[str]] | None = None,
 ) -> dict:
-    wsc = matches.get((reference.id, "wsc"))
-    scholar = matches.get((reference.id, "scholar"))
+    selected = (run_sources or {}).get(reference.id)
+
+    def included(source: str) -> bool:
+        return selected is None or source in selected
+
+    wsc = matches.get((reference.id, "wsc")) if included("wsc") else None
+    scholar = matches.get((reference.id, "scholar")) if included("scholar") else None
+    source_results = {
+        source: {
+            "status": match.source_status,
+            "match": _match_label(db, match),
+            "similarity": match.title_similarity,
+            "confidence": match.confidence,
+            "differences": match.differences or [],
+        }
+        for (reference_id, source), match in matches.items()
+        if reference_id == reference.id and included(source)
+    }
     return {
         "id": reference.id,
         "reference_number": reference.reference_number,
@@ -89,18 +130,18 @@ def serialize_reference(
         "scholar_match": _match_label(db, scholar),
         "combined_status": reference.manual_combined_status
         or (
-            compute_combined_status(
-                wsc.source_status if wsc else "NOT SEARCHED",
-                scholar.source_status if scholar else "NOT SEARCHED",
+            combined_status_many(
+                {source: result["status"] for source, result in source_results.items()}
             )
-            if (wsc or scholar)
+            if source_results
             else "PENDING"
         ),
         "review_status": max(reference.reviews, key=lambda r: r.id).decision if reference.reviews else None,
         "similarity": max(
-            wsc.confidence if wsc else 0.0,
-            scholar.confidence if scholar else 0.0,
+            (result["confidence"] for result in source_results.values()),
+            default=0.0,
         ),
+        "source_results": source_results,
     }
 
 
@@ -138,10 +179,14 @@ def _import_parsed(parts: list, db: Session, source_file: str | None) -> ImportR
         rows.append(row)
     db.commit()
     matches = _latest_matches(db)
+    run_sources = _latest_run_sources(db)
     return ImportResult(
         batch_id=batch_id,
         count=len(rows),
-        references=[ReferenceOut.model_validate(serialize_reference(r, matches, db)) for r in rows],
+        references=[
+            ReferenceOut.model_validate(serialize_reference(r, matches, db, run_sources))
+            for r in rows
+        ],
         skipped_duplicates=skipped,
     )
 
@@ -162,6 +207,11 @@ def config_status() -> ConfigStatus:
         scholar_provider=settings.scholar_provider,
         scholar_key_configured=bool(settings.scholar_api_key),
     )
+
+
+@router.get("/sources", response_model=list[SourceOut])
+def sources() -> list[dict]:
+    return list_sources()
 
 
 @router.post("/references/preview", response_model=PreviewResult)
@@ -213,8 +263,9 @@ async def upload_references(file: UploadFile = File(...), db: Session = Depends(
 @router.get("/references", response_model=list[ReferenceOut])
 def list_references(db: Session = Depends(get_db)) -> list[dict]:
     matches = _latest_matches(db)
+    run_sources = _latest_run_sources(db)
     rows = db.scalars(select(Reference).order_by(Reference.id))
-    return [serialize_reference(row, matches, db) for row in rows]
+    return [serialize_reference(row, matches, db, run_sources) for row in rows]
 
 
 @router.get("/references/{reference_id}", response_model=ReferenceDetailOut)
@@ -223,7 +274,7 @@ def get_reference(reference_id: int, db: Session = Depends(get_db)) -> dict:
     if not reference:
         raise HTTPException(status_code=404, detail="Reference not found")
     matches = _latest_matches(db)
-    data = serialize_reference(reference, matches, db)
+    data = serialize_reference(reference, matches, db, _latest_run_sources(db))
     data["attempts"] = sorted(reference.attempts, key=lambda a: a.id, reverse=True)
     data["candidates"] = reference.candidates
     data["matches"] = sorted(reference.matches, key=lambda m: m.id, reverse=True)
@@ -242,7 +293,7 @@ def update_reference(
         setattr(reference, key, value)
     db.commit()
     db.refresh(reference)
-    return serialize_reference(reference, _latest_matches(db), db)
+    return serialize_reference(reference, _latest_matches(db), db, _latest_run_sources(db))
 
 
 @router.post("/references/{reference_id}/reviews", response_model=ReviewOut, status_code=201)
@@ -313,6 +364,7 @@ def cancel_run(run_id: int, db: Session = Depends(get_db)) -> VerificationRun:
 def dashboard(db: Session = Depends(get_db)) -> DashboardStats:
     references = list(db.scalars(select(Reference)))
     matches = _latest_matches(db)
+    run_sources = _latest_run_sources(db)
     counts = {
         "verified_in_both": 0,
         "verified_in_wsc": 0,
@@ -322,25 +374,23 @@ def dashboard(db: Session = Depends(get_db)) -> DashboardStats:
         "search_errors": 0,
     }
     for reference in references:
-        data = serialize_reference(reference, matches, db)
-        status = data["combined_status"]
-        if status == "VERIFIED IN BOTH":
+        data = serialize_reference(reference, matches, db, run_sources)
+        status = data["combined_status"].upper()
+        if status == "VERIFIED IN BOTH" or status.startswith("VERIFIED IN ALL SELECTED"):
             counts["verified_in_both"] += 1
         elif status == "VERIFIED IN WSC":
             counts["verified_in_wsc"] += 1
-        elif status in (
-            "VERIFIED IN GOOGLE SCHOLAR",
-            "VERIFIED IN GOOGLE SCHOLAR; WSC REVIEW",
-            "VERIFIED IN GOOGLE SCHOLAR; WSC ERROR",
-        ):
+        elif "GOOGLE SCHOLAR" in status or status == "VERIFIED IN SCHOLAR":
             counts["verified_in_scholar"] += 1
-        elif status in ("NOT LOCATED IN EITHER SOURCE", "NOT LOCATED IN SEARCHED SOURCE"):
+        elif status.startswith("VERIFIED"):
+            counts["verified_in_wsc"] += 1
+        elif status.startswith("NOT LOCATED") or "NOT FOUND IN EITHER" in status:
             counts["not_located"] += 1
-        elif status in ("MANUAL REVIEW REQUIRED", "PARTIALLY VERIFIED"):
+        elif status.startswith("MANUAL") or status.startswith("PARTIALLY") or "REVIEW" in status:
             counts["manual_review"] += 1
-        elif status == "VERIFICATION INCOMPLETE":
+        elif status.startswith("VERIFICATION INCOMPLETE"):
             counts["search_errors"] += 1
-        if "SEARCH ERROR" in (data["wsc_status"], data["scholar_status"]):
+        if any(result["status"] == "SEARCH ERROR" for result in data["source_results"].values()):
             counts["search_errors"] += 1
 
     latest_run = db.scalars(

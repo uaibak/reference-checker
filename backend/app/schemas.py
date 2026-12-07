@@ -85,6 +85,25 @@ class MatchOut(ORMModel):
     evaluated_at: datetime
 
 
+class SourceOut(BaseModel):
+    key: str
+    label: str
+    description: str
+    adapter_type: str
+    capabilities: list[str] = Field(default_factory=list)
+    requires_key: bool = False
+    configured: bool = True
+    default_selected: bool = False
+
+
+class SourceResultOut(BaseModel):
+    status: str
+    match: str | None = None
+    similarity: float = 0.0
+    confidence: float = 0.0
+    differences: list[str] = Field(default_factory=list)
+
+
 class ReferenceOut(ORMModel):
     id: int
     reference_number: str | None = None
@@ -114,6 +133,7 @@ class ReferenceOut(ORMModel):
     combined_status: str = "PENDING"
     similarity: float = 0.0
     review_status: str | None = None
+    source_results: dict[str, SourceResultOut] = Field(default_factory=dict)
 
 
 class ReviewCreate(BaseModel):

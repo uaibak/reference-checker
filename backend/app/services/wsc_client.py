@@ -35,6 +35,9 @@ StopCallback = Callable[[list[SourceCandidate]], bool]
 
 class WSCClient:
     source = "wsc"
+    capabilities = frozenset(
+        {"exact_title", "normalized_title", "partial_title", "author_year", "author", "journal_year"}
+    )
 
     def __init__(self, db: Session):
         self.db = db
@@ -47,19 +50,19 @@ class WSCClient:
         year = re.sub(r"[^0-9]", "", reference.get("year") or "")[:4]
         journal = (reference.get("journal") or "").strip()
 
-        if title:
+        if title and "exact_title" in self.capabilities:
             queries.append(("exact_title", {"bTitle": f'"{title}"'}))
             normalized = normalize_text(title)
-            if normalized and normalized != normalize_text(f'"{title}"'):
+            if "normalized_title" in self.capabilities and normalized and normalized != normalize_text(f'"{title}"'):
                 queries.append(("normalized_title", {"bTitle": normalized}))
             words = normalized.split()
-            if len(words) > 8:
+            if "partial_title" in self.capabilities and len(words) > 8:
                 queries.append(("partial_title", {"bTitle": " ".join(words[:8])}))
-        if first_author and year:
+        if first_author and year and "author_year" in self.capabilities:
             queries.append(("author_year", {"bAuthors": first_author, "bYear": year}))
-        elif first_author:
+        elif first_author and "author" in self.capabilities:
             queries.append(("author", {"bAuthors": first_author}))
-        if journal and year:
+        if journal and year and "journal_year" in self.capabilities:
             queries.append(("journal_year", {"bPublisher": journal, "bYear": year}))
 
         seen: set[str] = set()

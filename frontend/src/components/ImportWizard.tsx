@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { AlertTriangle, ArrowLeft, ArrowRight, CircleStop, FileUp, Play, UploadCloud } from 'lucide-react'
-import type { ConfigStatus, PreviewResult } from '../types'
+import type { ConfigStatus, PreviewResult, SourceInfo } from '../types'
 import StatusBadge from './StatusBadge'
 
 interface Props {
   text: string
   setText: (value: string) => void
   sources: string[]
+  availableSources: SourceInfo[]
   onToggleSource: (source: string) => void
   preview: PreviewResult | null
   onPreview: () => void
@@ -19,17 +20,13 @@ interface Props {
   config: ConfigStatus | null
 }
 
-const sourceOptions = [
-  { id: 'wsc', label: 'World Spider Catalog', hint: 'Bibliography records' },
-  { id: 'scholar', label: 'Google Scholar', hint: 'Indexed publication records' },
-]
-
 const steps = ['Paste or upload', 'Check parsed fields', 'Run verification']
 
 export default function ImportWizard({
   text,
   setText,
   sources,
+  availableSources,
   onToggleSource,
   preview,
   onPreview,
@@ -52,11 +49,17 @@ export default function ImportWizard({
 
   const duplicateIndexes = new Set((preview?.duplicates ?? []).map((item) => item.index))
 
-  const scholarReady = config?.scholar_provider === 'none'
-    ? 'Not configured — WSC will still run'
-    : config?.scholar_key_configured
-      ? `Ready via ${config.scholar_provider}`
-      : `Provider ${config?.scholar_provider ?? 'unknown'} needs a key`
+  const sourceHint = (source: SourceInfo) => {
+    if (!source.configured) return 'Not configured — unavailable in live mode'
+    if (source.key === 'wsc') return `Mode: ${config?.wsc_adapter ?? 'live'}`
+    if (source.key === 'scholar') {
+      if (config?.scholar_provider === 'none') return 'Provider unavailable'
+      return config?.scholar_key_configured
+        ? `Ready via ${config.scholar_provider}`
+        : `Provider ${config?.scholar_provider ?? 'unknown'} needs a key`
+    }
+    return `Adapter: ${source.adapter_type}`
+  }
 
   return (
     <div className="space-y-6">
@@ -194,22 +197,32 @@ export default function ImportWizard({
             <h2 className="text-sm font-semibold text-slate-900">Choose sources</h2>
             <p className="mt-1 text-xs text-slate-500">Sources run independently. A failure in one does not block the other.</p>
             <div className="mt-4 space-y-3">
-              {sourceOptions.map((option) => (
-                <label key={option.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50">
+              {availableSources.map((source) => (
+                <label
+                  key={source.key}
+                  className={`flex items-start gap-3 rounded-lg border p-3 ${
+                    source.configured ? 'cursor-pointer border-slate-200 hover:bg-slate-50' : 'cursor-not-allowed border-slate-100 bg-slate-50 opacity-60'
+                  }`}
+                >
                   <input
                     type="checkbox"
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                    checked={sources.includes(option.id)}
-                    onChange={() => onToggleSource(option.id)}
+                    checked={sources.includes(source.key)}
+                    disabled={!source.configured}
+                    onChange={() => onToggleSource(source.key)}
                   />
                   <span>
-                    <span className="block text-sm font-medium text-slate-800">{option.label}</span>
-                    <span className="block text-xs text-slate-500">
-                      {option.id === 'scholar' ? scholarReady : `Mode: ${config?.wsc_adapter ?? 'live'}`}
-                    </span>
+                    <span className="block text-sm font-medium text-slate-800">{source.label}</span>
+                    <span className="block text-xs text-slate-500">{source.description}</span>
+                    <span className="mt-0.5 block text-[11px] text-slate-400">{sourceHint(source)}</span>
                   </span>
                 </label>
               ))}
+              {!availableSources.length && (
+                <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                  No sources are registered yet.
+                </p>
+              )}
             </div>
             <div className="mt-6 flex flex-col gap-3">
               <button className="btn-primary" onClick={onStart} disabled={running || importedCount === 0 || sources.length === 0}>
@@ -227,7 +240,7 @@ export default function ImportWizard({
             </p>
             <div className="mt-4 rounded-lg bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
               Verification is evidence-preserving: every query, candidate, URL and timestamp is stored.
-              WSC absence means “not in this catalog”, not “invalid publication”.
+              Absence in a catalog means “not in this catalog”, not “invalid publication”.
             </div>
             <button className="btn-secondary mt-4" onClick={() => setStep(1)}>
               <ArrowLeft className="h-4 w-4" /> Back to preview
