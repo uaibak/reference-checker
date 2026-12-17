@@ -67,6 +67,8 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
+  deleteReview: (reviewId: number) =>
+    request<void>(`/reviews/${reviewId}`, { method: 'DELETE' }),
   run: (id: number) => request<Run>(`/verification/runs/${id}`),
   cancelRun: (id: number) =>
     request<Run>(`/verification/runs/${id}/cancel`, { method: 'POST' }),

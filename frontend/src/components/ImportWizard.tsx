@@ -1,17 +1,19 @@
 import { useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, CircleStop, FileUp, Play, UploadCloud } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, CircleStop, FileUp, LoaderCircle, Play, UploadCloud } from 'lucide-react'
 import type { ConfigStatus, PreviewResult, SourceInfo } from '../types'
 import StatusBadge from './StatusBadge'
 
 interface Props {
   text: string
   setText: (value: string) => void
+  step: number
+  onStepChange: (step: number) => void
   sources: string[]
   availableSources: SourceInfo[]
   onToggleSource: (source: string) => void
   preview: PreviewResult | null
-  onPreview: () => void
-  onImportText: () => void
+  onPreview: () => Promise<boolean>
+  onImportText: () => Promise<boolean>
   onImportFile: (file: File) => void
   onStart: () => void
   onCancel: () => void
@@ -25,6 +27,8 @@ const steps = ['Paste or upload', 'Check parsed fields', 'Run verification']
 export default function ImportWizard({
   text,
   setText,
+  step,
+  onStepChange,
   sources,
   availableSources,
   onToggleSource,
@@ -38,8 +42,9 @@ export default function ImportWizard({
   importedCount,
   config,
 }: Props) {
-  const [step, setStep] = useState(0)
   const [dragging, setDragging] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [importing, setImporting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const handleFile = (file?: File) => {
@@ -48,6 +53,24 @@ export default function ImportWizard({
   }
 
   const duplicateIndexes = new Set((preview?.duplicates ?? []).map((item) => item.index))
+
+  const handlePreviewClick = async () => {
+    setChecking(true)
+    try {
+      if (await onPreview()) onStepChange(1)
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  const handleConfirmImport = async () => {
+    setImporting(true)
+    try {
+      if (await onImportText()) onStepChange(2)
+    } finally {
+      setImporting(false)
+    }
+  }
 
   const sourceHint = (source: SourceInfo) => {
     if (!source.configured) return 'Not configured — unavailable in live mode'
@@ -64,8 +87,8 @@ export default function ImportWizard({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">New verification</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">New verification</h1>
+        <p className="mt-1 text-sm text-subtle">
           Three short steps. Original citations are preserved exactly.
         </p>
       </div>
@@ -76,13 +99,13 @@ export default function ImportWizard({
             <li key={label} className="flex items-center gap-3">
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
-                  index <= step ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'
+                  index <= step ? 'bg-brand-600 text-white' : 'bg-slate-100 text-subtle'
                 }`}
               >
                 {index + 1}
               </span>
-              <span className={index === step ? 'font-semibold text-slate-900' : 'text-slate-500'}>{label}</span>
-              {index < steps.length - 1 && <span className="mx-1 h-px w-8 bg-slate-200" />}
+              <span className={index === step ? 'font-semibold text-ink' : 'text-subtle'}>{label}</span>
+              {index < steps.length - 1 && <span className="mx-1 h-px w-8 bg-line" />}
             </li>
           ))}
         </ol>
@@ -93,8 +116,8 @@ export default function ImportWizard({
           <label className="text-sm font-semibold text-slate-800" htmlFor="bibliography">
             Bibliography text
           </label>
-          <p className="mt-1 text-xs text-slate-500">
-            Numbered, author-year and GB/T 7714 styles are supported. TXT, DOCX, PDF, XLSX and CSV can also be uploaded.
+          <p className="mt-1 text-xs text-subtle">
+            APA, MLA, Chicago, Vancouver, IEEE, GB/T 7714, BibTeX, RIS, arXiv and plain citations are supported. TXT, DOCX, PDF, XLSX and CSV can also be uploaded.
           </p>
           <textarea
             id="bibliography"
@@ -104,8 +127,13 @@ export default function ImportWizard({
             onChange={(event) => setText(event.target.value)}
           />
           <div className="mt-4 flex flex-wrap gap-3">
-            <button className="btn-primary" onClick={onPreview} disabled={!text.trim() || running}>
-              Check parsed fields <ArrowRight className="h-4 w-4" />
+            <button
+              className="btn-primary"
+              onClick={() => void handlePreviewClick()}
+              disabled={!text.trim() || running || checking}
+            >
+              {checking ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+              {checking ? 'Checking…' : 'Check parsed fields'}
             </button>
             <button className="btn-secondary" onClick={() => fileRef.current?.click()} disabled={running}>
               <FileUp className="h-4 w-4" /> Upload file
@@ -119,7 +147,7 @@ export default function ImportWizard({
             />
           </div>
           <div
-            className={`mt-4 rounded-lg border border-dashed p-4 text-center text-xs transition ${dragging ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 text-slate-400'}`}
+            className={`mt-4 rounded-lg border border-dashed p-4 text-center text-xs transition ${dragging ? 'border-indigo-400 bg-indigo-50' : 'border-line text-slate-400'}`}
             onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
             onDragLeave={() => setDragging(false)}
             onDrop={(event) => { event.preventDefault(); setDragging(false); handleFile(event.dataTransfer.files?.[0]) }}
@@ -131,14 +159,14 @@ export default function ImportWizard({
 
       {step === 1 && (
         <div className="card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Parsed preview</h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <h2 className="text-sm font-semibold text-ink">Parsed preview</h2>
+              <p className="mt-1 text-xs text-subtle">
                 {preview?.count ?? 0} references found. Fields marked for review are not invented.
               </p>
             </div>
-            <button className="btn-secondary" onClick={() => setStep(0)}>
+            <button className="btn-secondary" onClick={() => onStepChange(0)}>
               <ArrowLeft className="h-4 w-4" /> Edit text
             </button>
           </div>
@@ -153,7 +181,7 @@ export default function ImportWizard({
           )}
           <div className="max-h-[420px] overflow-y-auto">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="sticky top-0 bg-canvas text-xs uppercase tracking-wide text-subtle">
                 <tr>
                   <th className="px-4 py-3">No.</th>
                   <th className="px-4 py-3">Title</th>
@@ -164,11 +192,11 @@ export default function ImportWizard({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {(preview?.references ?? []).map((ref, index) => (
-                  <tr key={index} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-xs text-slate-500">{ref.reference_number ?? index + 1}</td>
+                  <tr key={index} className="hover:bg-canvas">
+                    <td className="px-4 py-3 text-xs text-subtle">{ref.reference_number ?? index + 1}</td>
                     <td className="max-w-md px-4 py-3 text-xs text-slate-800">{ref.title ?? '—'}</td>
-                    <td className="px-4 py-3 text-xs text-slate-600">{ref.first_author ?? '—'}</td>
-                    <td className="px-4 py-3 text-xs tabular-nums text-slate-600">{ref.year ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{ref.first_author ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-muted">{ref.year ?? '—'}</td>
                     <td className="px-4 py-3">
                       {duplicateIndexes.has(index) ? (
                         <StatusBadge status="UNCERTAIN" compact />
@@ -183,9 +211,14 @@ export default function ImportWizard({
               </tbody>
             </table>
           </div>
-          <div className="flex justify-end gap-3 border-t border-slate-200 p-5">
-            <button className="btn-primary" onClick={() => { onImportText(); setStep(2) }} disabled={!preview?.count || running}>
-              Confirm import <ArrowRight className="h-4 w-4" />
+          <div className="flex justify-end gap-3 border-t border-line p-5">
+            <button
+              className="btn-primary"
+              onClick={() => void handleConfirmImport()}
+              disabled={!preview?.count || running || importing}
+            >
+              {importing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+              {importing ? 'Importing…' : 'Confirm import'}
             </button>
           </div>
         </div>
@@ -194,34 +227,37 @@ export default function ImportWizard({
       {step === 2 && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="card p-6">
-            <h2 className="text-sm font-semibold text-slate-900">Choose sources</h2>
-            <p className="mt-1 text-xs text-slate-500">Sources run independently. A failure in one does not block the other.</p>
+            <h2 className="text-sm font-semibold text-ink">Choose sources</h2>
+            <p className="mt-1 text-xs text-subtle">Sources run independently. A failure in one does not block the other.</p>
             <div className="mt-4 space-y-3">
               {availableSources.map((source) => (
                 <label
                   key={source.key}
                   className={`flex items-start gap-3 rounded-lg border p-3 ${
-                    source.configured ? 'cursor-pointer border-slate-200 hover:bg-slate-50' : 'cursor-not-allowed border-slate-100 bg-slate-50 opacity-60'
+                    source.configured ? 'cursor-pointer border-line hover:bg-canvas' : 'cursor-not-allowed border-slate-100 bg-canvas opacity-60'
                   }`}
                 >
                   <input
                     type="checkbox"
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
                     checked={sources.includes(source.key)}
                     disabled={!source.configured}
                     onChange={() => onToggleSource(source.key)}
                   />
                   <span>
                     <span className="block text-sm font-medium text-slate-800">{source.label}</span>
-                    <span className="block text-xs text-slate-500">{source.description}</span>
+                    <span className="block text-xs text-subtle">{source.description}</span>
                     <span className="mt-0.5 block text-[11px] text-slate-400">{sourceHint(source)}</span>
                   </span>
                 </label>
               ))}
               {!availableSources.length && (
-                <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-                  No sources are registered yet.
-                </p>
+                <div className="rounded-lg border border-dashed border-line p-4 text-center">
+                  <p className="text-sm font-medium text-ink">No sources are registered.</p>
+                  <p className="mt-1 text-xs text-subtle">
+                    Add an adapter to the backend registry, then reload this page.
+                  </p>
+                </div>
               )}
             </div>
             <div className="mt-6 flex flex-col gap-3">
@@ -234,15 +270,15 @@ export default function ImportWizard({
             </div>
           </div>
           <div className="card p-6">
-            <h2 className="text-sm font-semibold text-slate-900">Ready to verify</h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <h2 className="text-sm font-semibold text-ink">Ready to verify</h2>
+            <p className="mt-2 text-sm text-muted">
               {importedCount} reference{importedCount === 1 ? '' : 's'} imported.
             </p>
-            <div className="mt-4 rounded-lg bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
+            <div className="mt-4 rounded-lg bg-canvas p-4 text-xs leading-relaxed text-muted">
               Verification is evidence-preserving: every query, candidate, URL and timestamp is stored.
               Absence in a catalog means “not in this catalog”, not “invalid publication”.
             </div>
-            <button className="btn-secondary mt-4" onClick={() => setStep(1)}>
+            <button className="btn-secondary mt-4" onClick={() => onStepChange(1)}>
               <ArrowLeft className="h-4 w-4" /> Back to preview
             </button>
           </div>

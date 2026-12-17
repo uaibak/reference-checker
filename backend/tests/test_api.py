@@ -85,3 +85,20 @@ def test_scholar_is_reported_as_error_when_not_configured():
         detail = client.get(f"/api/references/{imported['references'][0]['id']}").json()
         assert detail["scholar_status"] == "SEARCH ERROR"
         assert detail["combined_status"] == "VERIFICATION INCOMPLETE"
+
+
+def test_review_can_be_deleted():
+    with TestClient(app) as client:
+        imported = client.post(
+            "/api/references",
+            json={"text": "1. Unique Reviewer (2020). Deletable decision. Journal 1: 1-2."},
+        ).json()
+        reference_id = imported["references"][0]["id"]
+        review = client.post(
+            f"/api/references/{reference_id}/reviews",
+            json={"decision": "ACCEPT", "reviewer": "You"},
+        ).json()
+
+        response = client.delete(f"/api/reviews/{review['id']}")
+        assert response.status_code == 204
+        assert client.delete(f"/api/reviews/{review['id']}").status_code == 404

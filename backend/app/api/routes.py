@@ -319,6 +319,16 @@ def create_review(
     return review
 
 
+@router.delete("/reviews/{review_id}", status_code=204)
+def delete_review(review_id: int, db: Session = Depends(get_db)) -> Response:
+    review = db.get(ReviewDecision, review_id)
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    db.delete(review)
+    db.commit()
+    return Response(status_code=204)
+
+
 @router.delete("/references/{reference_id}", status_code=204)
 def delete_reference(reference_id: int, db: Session = Depends(get_db)) -> Response:
     reference = db.get(Reference, reference_id)

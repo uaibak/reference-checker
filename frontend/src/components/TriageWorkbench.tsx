@@ -70,11 +70,11 @@ function EvidenceTable({
   const rows = detail.matches
     .filter((match) => allowedSources.includes(match.source))
     .flatMap((match) => match.evidence.map((row) => ({ ...row, source: match.source })))
-  if (!rows.length) return <p className="text-sm text-slate-500">No evidence recorded.</p>
+  if (!rows.length) return <p className="text-sm text-subtle">No evidence recorded.</p>
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200">
+    <div className="max-h-80 overflow-auto rounded-lg border border-line">
       <table className="w-full text-left text-xs">
-        <thead className="bg-slate-50 text-slate-500">
+        <thead className="sticky top-0 z-10 bg-canvas text-subtle">
           <tr>
             <th className="px-3 py-2 font-medium">Source</th>
             <th className="px-3 py-2 font-medium">Field</th>
@@ -85,10 +85,10 @@ function EvidenceTable({
         <tbody className="divide-y divide-slate-100">
           {rows.slice(0, 10).map((row, index) => (
             <tr key={`${row.source}-${row.field}-${index}`}>
-              <td className="px-3 py-2 font-medium text-indigo-600">{labelFor(row.source, sources)}</td>
-              <td className="px-3 py-2 font-medium capitalize text-slate-700">{row.field}</td>
-              <td className="max-w-[220px] break-words px-3 py-2 text-slate-600">{row.submitted || '—'}</td>
-              <td className="max-w-[220px] break-words px-3 py-2 text-slate-600">{row.retrieved || '—'}</td>
+              <td className="px-3 py-2 font-medium text-brand-600">{labelFor(row.source, sources)}</td>
+              <td className="px-3 py-2 font-medium capitalize text-ink">{row.field}</td>
+              <td className="max-w-[220px] break-words px-3 py-2 text-muted">{row.submitted || '—'}</td>
+              <td className="max-w-[220px] break-words px-3 py-2 text-muted">{row.retrieved || '—'}</td>
             </tr>
           ))}
         </tbody>
@@ -109,43 +109,43 @@ function AttemptList({
   const attempts: Attempt[] = detail.attempts
     .filter((attempt) => allowedSources.includes(attempt.source))
     .slice(0, 12)
-  if (!attempts.length) return <p className="text-sm text-slate-500">No search attempts recorded.</p>
+  if (!attempts.length) return <p className="text-sm text-subtle">No search attempts recorded.</p>
   return (
     <div className="space-y-2">
       {attempts.map((attempt) => (
-        <details key={attempt.id} className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
+        <details key={attempt.id} className="rounded-lg border border-line bg-white p-3 text-xs">
           <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-            <span className="font-medium text-indigo-600">{labelFor(attempt.source, sources)}</span>
-            <span className="text-slate-500">{attempt.strategy}</span>
+            <span className="font-medium text-brand-600">{labelFor(attempt.source, sources)}</span>
+            <span className="text-subtle">{attempt.strategy}</span>
             <StatusBadge status={attempt.status} compact />
           </summary>
           <dl className="mt-3 grid gap-2 sm:grid-cols-2">
             <div>
-              <dt className="font-medium text-slate-500">Query</dt>
-              <dd className="mt-0.5 break-all font-mono text-slate-700">{attempt.query || '—'}</dd>
+              <dt className="font-medium text-subtle">Query</dt>
+              <dd className="evidence-font mt-0.5 break-all text-ink">{attempt.query || '—'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-slate-500">URL</dt>
+              <dt className="font-medium text-subtle">URL</dt>
               <dd className="mt-0.5 break-all">
                 {attempt.url ? (
-                  <a className="text-indigo-600 hover:underline" href={attempt.url} target="_blank" rel="noreferrer">
+                  <a className="text-brand-600 hover:underline" href={attempt.url} target="_blank" rel="noreferrer">
                     {attempt.url}
                   </a>
                 ) : '—'}
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-slate-500">Results</dt>
-              <dd className="mt-0.5 text-slate-700">{attempt.result_count} · retries {attempt.retries}</dd>
+              <dt className="font-medium text-subtle">Results</dt>
+              <dd className="mt-0.5 text-ink">{attempt.result_count} · retries {attempt.retries}</dd>
             </div>
             <div>
-              <dt className="font-medium text-slate-500">Retrieved</dt>
-              <dd className="mt-0.5 text-slate-700">{attempt.retrieved_at}</dd>
+              <dt className="font-medium text-subtle">Retrieved</dt>
+              <dd className="mt-0.5 text-ink">{attempt.retrieved_at}</dd>
             </div>
           </dl>
-          {attempt.error_message && <p className="mt-2 text-rose-700">{attempt.error_message}</p>}
+          {attempt.error_message && <p className="mt-2 text-danger-700">{attempt.error_message}</p>}
           {attempt.raw_excerpt && (
-            <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2 text-[11px] text-slate-600">
+            <pre className="evidence-font mt-2 max-h-32 overflow-auto whitespace-pre-wrap rounded bg-canvas p-2 text-muted">
               {attempt.raw_excerpt}
             </pre>
           )}
@@ -155,25 +155,33 @@ function AttemptList({
   )
 }
 
+function statusAccent(status?: string): string {
+  const value = (status ?? '').toUpperCase()
+  if (value.includes('ERROR')) return 'border-l-danger-700'
+  if (value.includes('FOUND') || value.includes('VERIFIED')) return 'border-l-ok-700'
+  if (value.includes('POSSIBLE') || value.includes('REVIEW')) return 'border-l-warn-700'
+  return 'border-l-line'
+}
+
 function SourceCard({ detail, source, label }: { detail: ReferenceDetail; source: string; label: string }) {
   const { candidate, match } = bestCandidate(detail, source)
   const reportedStatus = match?.source_status ?? detail.source_results?.[source]?.status
   return (
-    <div className="rounded-lg border border-slate-200 p-4">
+    <div className={`rounded-lg border border-line border-l-[3px] ${statusAccent(reportedStatus)} p-4`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-subtle">{label}</p>
         {reportedStatus && <StatusBadge status={reportedStatus} compact />}
       </div>
       {candidate ? (
         <>
-          <p className="mt-2 text-sm font-medium text-slate-900">{candidate.title || 'Untitled record'}</p>
-          <p className="mt-1 text-xs text-slate-600">{(candidate.authors || []).join(', ') || '—'} · {candidate.year || '—'}</p>
-          <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+          <p className="mt-2 text-sm font-medium text-ink">{candidate.title || 'Untitled record'}</p>
+          <p className="mt-1 text-xs text-muted">{(candidate.authors || []).join(', ') || '—'} · {candidate.year || '—'}</p>
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-subtle">
             {match && <span>Title {match.title_similarity.toFixed(0)}%</span>}
             {match && <span>Authors {match.author_similarity.toFixed(0)}%</span>}
             {candidate.citation_count !== null && candidate.citation_count !== undefined && <span>{candidate.citation_count} citations</span>}
             {candidate.url && (
-              <a className="inline-flex items-center gap-1 text-indigo-600 hover:underline" href={candidate.url} target="_blank" rel="noreferrer">
+              <a className="inline-flex items-center gap-1 text-brand-600 hover:underline" href={candidate.url} target="_blank" rel="noreferrer">
                 Open record <ExternalLink className="h-3 w-3" />
               </a>
             )}
@@ -183,7 +191,7 @@ function SourceCard({ detail, source, label }: { detail: ReferenceDetail; source
           )}
         </>
       ) : (
-        <p className="mt-2 text-sm text-slate-500">No candidate record retrieved.</p>
+        <p className="mt-2 text-sm text-subtle">No candidate record retrieved.</p>
       )}
     </div>
   )
@@ -263,8 +271,8 @@ export default function TriageWorkbench({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Triage workspace</h1>
-          <p className="mt-1 text-sm text-slate-500">Decide quickly. Evidence stays attached to every reference.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Triage workspace</h1>
+          <p className="mt-1 text-sm text-subtle">Decide quickly. Evidence stays attached to every reference.</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary" onClick={() => onReRun(selectedIds)} disabled={!selectedIds.length}>
@@ -279,7 +287,7 @@ export default function TriageWorkbench({
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[220px_minmax(360px,1fr)_minmax(480px,1.3fr)]">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[220px_minmax(320px,1fr)_minmax(420px,1.3fr)]">
         <aside className="card h-fit p-3">
           <p className="px-2 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Queues</p>
           <div className="space-y-1">
@@ -287,7 +295,7 @@ export default function TriageWorkbench({
               <button
                 key={item.id}
                 onClick={() => setQueue(item.id)}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${queue === item.id ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`}
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${queue === item.id ? 'bg-brand-50 text-brand-700' : 'text-muted hover:bg-canvas'}`}
               >
                 <span>
                   <span className="block font-medium">{item.label}</span>
@@ -297,12 +305,12 @@ export default function TriageWorkbench({
               </button>
             ))}
           </div>
-          <div className="mt-4 border-t border-slate-100 px-2 pt-4 text-xs text-slate-500">
+          <div className="mt-4 border-t border-slate-100 px-2 pt-4 text-xs text-subtle">
             <Keyboard className="mb-1 h-4 w-4" />
             <button className="underline" onClick={() => setShowHelp((value) => !value)}>Keyboard shortcuts</button>
           </div>
           {showHelp && (
-            <div className="mt-2 rounded-lg bg-slate-50 p-3 text-[11px] text-slate-600">
+            <div className="mt-2 rounded-lg bg-canvas p-3 text-[11px] text-muted">
               <p><kbd>j</kbd>/<kbd>k</kbd> move</p>
               <p><kbd>a</kbd> accept best candidate</p>
               <p><kbd>r</kbd> reject reference</p>
@@ -311,28 +319,33 @@ export default function TriageWorkbench({
           )}
         </aside>
 
-        <section className="card overflow-hidden">
-          <div className="border-b border-slate-200 p-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+        <section className="card min-w-0 overflow-hidden">
+          <div className="relative z-10 shrink-0 border-b border-line bg-surface p-4">
+            <label className="flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 shadow-sm transition focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-50">
+              <Search className="h-4 w-4 shrink-0 text-subtle" aria-hidden="true" />
+              <span className="sr-only">Filter references</span>
               <input
-                className="input pl-9"
+                className="w-full min-w-0 border-0 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-subtle focus:ring-0"
                 placeholder="Filter title, author, DOI or citation"
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}
               />
-            </div>
+            </label>
           </div>
-          <div className="max-h-[720px] overflow-y-auto">
+          <div className="max-h-[720px] min-h-0 overflow-y-auto">
             {visible.map((reference) => (
               <div
                 key={reference.id}
-                className={`flex cursor-pointer items-start gap-3 border-b border-slate-100 p-4 transition ${detail?.id === reference.id ? 'bg-indigo-50/70' : 'hover:bg-slate-50'}`}
+                className={`flex cursor-pointer items-start gap-3 border-b border-slate-100 p-4 transition ${
+                  detail?.id === reference.id
+                    ? 'border-l-[3px] border-l-brand-600 bg-brand-50 pl-3'
+                    : 'border-l-[3px] border-l-transparent hover:bg-canvas'
+                }`}
                 onClick={() => onSelect(reference.id)}
               >
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="mt-1 h-4 w-4 rounded border-line text-brand-600 focus:ring-brand-600"
                   checked={selectedIds.includes(reference.id)}
                   onChange={() => toggleSelected(reference.id)}
                   onClick={(event) => event.stopPropagation()}
@@ -340,16 +353,16 @@ export default function TriageWorkbench({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono text-slate-500">{reference.reference_number ?? `#${reference.id}`}</span>
+                    <span className="text-xs font-mono text-subtle">{reference.reference_number ?? `#${reference.id}`}</span>
                     <ChevronRight className="h-4 w-4 text-slate-400" />
                   </div>
-                  <p className="mt-1 line-clamp-2 text-sm font-medium text-slate-900">{reference.title || reference.original_citation}</p>
-                  <p className="mt-1 text-xs text-slate-500">{[reference.first_author, reference.year].filter(Boolean).join(' · ')}</p>
+                  <p className="mt-1 line-clamp-2 text-sm font-medium text-ink">{reference.title || reference.original_citation}</p>
+                  <p className="mt-1 text-xs text-subtle">{[reference.first_author, reference.year].filter(Boolean).join(' · ')}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <StatusBadge status={reference.combined_status} compact />
                     {reference.review_status && <StatusBadge status={reference.review_status} compact />}
                     {Object.entries(reference.source_results ?? {}).map(([source, result]) => (
-                      <span key={source} className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200">
+                      <span key={source} className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] text-subtle ring-1 ring-line">
                         {labelFor(source, availableSources)}
                         <StatusBadge status={result.status} compact />
                       </span>
@@ -361,29 +374,36 @@ export default function TriageWorkbench({
                 </div>
               </div>
             ))}
-            {!visible.length && <p className="p-8 text-center text-sm text-slate-500">No references in this queue.</p>}
+            {!visible.length && (
+              <div className="p-8 text-center">
+                <p className="text-sm font-medium text-ink">No references in this queue.</p>
+                <p className="mt-1 text-xs text-subtle">
+                  Try another queue, clear the filter, or import a new bibliography.
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
-        <section className="card max-h-[820px] overflow-y-auto p-6">
+        <section className="card min-w-0 max-h-[820px] overflow-y-auto p-6">
           {!detail ? (
-            <div className="flex h-full min-h-[300px] items-center justify-center text-sm text-slate-500">
+            <div className="flex h-full min-h-[300px] items-center justify-center text-sm text-subtle">
               Select a reference to inspect evidence.
             </div>
           ) : (
             <div className="space-y-6">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-slate-900">{detail.title || 'Untitled reference'}</h2>
+                  <h2 className="text-lg font-semibold text-ink">{detail.title || 'Untitled reference'}</h2>
                   <StatusBadge status={detail.combined_status} />
                 </div>
-                <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-serif text-xs leading-relaxed text-slate-600">
+                <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-canvas p-3 font-serif text-xs leading-relaxed text-muted">
                   {detail.original_citation}
                 </pre>
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Candidate records</h3>
+                <h3 className="text-sm font-semibold text-ink">Candidate records</h3>
                 {detailSources.length ? (
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     {detailSources.map((source) => (
@@ -396,26 +416,26 @@ export default function TriageWorkbench({
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm text-slate-500">No sources have been run for this reference.</p>
+                  <p className="mt-3 text-sm text-subtle">No sources have been run for this reference.</p>
                 )}
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Evidence comparison</h3>
+                <h3 className="text-sm font-semibold text-ink">Evidence comparison</h3>
                 <div className="mt-3">
                   <EvidenceTable detail={detail} sources={availableSources} allowedSources={detailSources} />
                 </div>
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Search attempts</h3>
+                <h3 className="text-sm font-semibold text-ink">Search attempts</h3>
                 <div className="mt-3">
                   <AttemptList detail={detail} sources={availableSources} allowedSources={detailSources} />
                 </div>
               </div>
 
-              <div className="rounded-lg border border-indigo-100 bg-indigo-50 p-4">
-                <h3 className="text-sm font-semibold text-indigo-900">Decision</h3>
+              <div className="rounded-lg border border-brand-600/20 bg-brand-50 p-4">
+                <h3 className="text-sm font-semibold text-brand-700">Decision</h3>
                 <textarea
                   className="input mt-3 min-h-[72px] bg-white"
                   placeholder="Optional note for the audit trail"
@@ -433,7 +453,7 @@ export default function TriageWorkbench({
                     </button>
                   ))}
                   {!acceptSources.length && (
-                    <p className="w-full text-xs text-slate-500">No candidate is available to accept.</p>
+                    <p className="w-full text-xs text-subtle">No candidate is available to accept.</p>
                   )}
                   <button className="btn-danger" onClick={() => onDecision(detail.id, null, null, 'REJECT', note)}>
                     <X className="h-4 w-4" /> Reject
@@ -446,10 +466,10 @@ export default function TriageWorkbench({
 
               {detail.reviews.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">Review history</h3>
+                  <h3 className="text-sm font-semibold text-ink">Review history</h3>
                   <div className="mt-3 space-y-2">
                     {detail.reviews.map((review: Review) => (
-                      <div key={review.id} className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                      <div key={review.id} className="rounded-lg bg-canvas p-3 text-xs text-muted">
                         <StatusBadge status={review.decision} compact />{' '}
                         <span>{review.source ? labelFor(review.source, availableSources) : 'general'}</span>
                         {review.note && <p className="mt-1">“{review.note}”</p>}

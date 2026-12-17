@@ -3,12 +3,12 @@ import { AlertTriangle, Check, CircleSlash, Clock, X } from 'lucide-react'
 type Tone = 'green' | 'slate' | 'amber' | 'rose' | 'gray' | 'indigo'
 
 const toneClasses: Record<Tone, string> = {
-  green: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  slate: 'bg-slate-100 text-slate-600 ring-1 ring-slate-200',
-  amber: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
-  rose: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  gray: 'bg-slate-50 text-slate-500 ring-1 ring-slate-200',
-  indigo: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200',
+  green: 'bg-ok-50 text-ok-700 ring-1 ring-ok-700/20',
+  slate: 'bg-slate-100 text-muted ring-1 ring-line',
+  amber: 'bg-warn-50 text-warn-700 ring-1 ring-warn-700/20',
+  rose: 'bg-danger-50 text-danger-700 ring-1 ring-danger-200',
+  gray: 'bg-slate-50 text-subtle ring-1 ring-line',
+  indigo: 'bg-brand-50 text-brand-700 ring-1 ring-brand-600/20',
 }
 
 const friendly: Record<string, string> = {

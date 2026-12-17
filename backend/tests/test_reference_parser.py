@@ -113,3 +113,87 @@ def test_parse_bibliography_returns_one_item_per_reference():
         "2. C, D. (2021). Second title. Journal 2: 3-4."
     )
     assert len(parse_bibliography(text)) == 2
+
+
+def test_parse_apa_style_reference():
+    parsed = parse_reference(
+        "Smith, J., & Lee, B. (2020). Spider diversity in canopy. "
+        "Web Ecology, 12(3), 1–10. https://doi.org/10.1234/web.2020"
+    )
+    assert parsed.first_author == "Smith"
+    assert parsed.year == "2020"
+    assert parsed.title == "Spider diversity in canopy"
+    assert parsed.journal == "Web Ecology"
+    assert (parsed.volume, parsed.issue, parsed.pages) == ("12", "3", "1–10")
+    assert parsed.doi == "10.1234/web.2020"
+
+
+def test_parse_mla_and_vancouver_style_references():
+    mla = parse_reference(
+        'Smith, John. "Spider diversity in canopy." Web Ecology, vol. 12, no. 3, 2020, pp. 1-10.'
+    )
+    assert mla.first_author == "Smith"
+    assert mla.title == "Spider diversity in canopy"
+    assert mla.journal == "Web Ecology"
+    assert (mla.volume, mla.issue, mla.pages) == ("12", "3", "1-10")
+
+    vancouver = parse_reference(
+        "Smith J, Lee B. Spider diversity in canopy. J Web Ecol. 2020;12(3):1-10."
+    )
+    assert vancouver.first_author == "Smith"
+    assert vancouver.journal == "J Web Ecol"
+    assert (vancouver.volume, vancouver.issue, vancouver.pages) == ("12", "3", "1-10")
+
+
+def test_parse_chicago_and_ieee_style_references():
+    chicago = parse_reference(
+        'John Smith. "Spider diversity in canopy." Web Ecology 12, no. 3 (2020): 1-10.'
+    )
+    assert chicago.first_author == "Smith"
+    assert chicago.title == "Spider diversity in canopy"
+    assert chicago.journal == "Web Ecology"
+    assert (chicago.volume, chicago.issue, chicago.pages) == ("12", "3", "1-10")
+
+    ieee = parse_reference(
+        '[1] J. Smith and B. Lee, "Spider diversity in canopy," IEEE Trans. Web Ecol., '
+        "vol. 12, no. 3, pp. 1-10, 2020."
+    )
+    assert ieee.reference_number == "1"
+    assert ieee.first_author == "Smith"
+    assert ieee.journal == "IEEE Trans. Web Ecol"
+    assert (ieee.volume, ieee.issue, ieee.pages) == ("12", "3", "1-10")
+
+
+def test_parse_bibtex_and_ris_entries():
+    bibtex = parse_bibliography(
+        "@article{smith2020, title={Spider diversity in canopy}, "
+        "author={John Smith and Bob Lee}, journal={Web Ecology}, year={2020}, "
+        "volume={12}, number={3}, pages={1--10}, doi={10.1234/web.2020}}"
+    )
+    assert len(bibtex) == 1
+    assert bibtex[0].title == "Spider diversity in canopy"
+    assert bibtex[0].authors == ["John Smith", "Bob Lee"]
+    assert bibtex[0].pages == "1-10"
+    assert bibtex[0].doi == "10.1234/web.2020"
+
+    ris = parse_bibliography(
+        "TY  - JOUR\nAU  - Smith, John\nAU  - Lee, Bob\nTI  - Spider diversity in canopy\n"
+        "PY  - 2020\nJO  - Web Ecology\nVL  - 12\nIS  - 3\nSP  - 1\nEP  - 10\n"
+        "DO  - 10.1234/web.2020\nER  -"
+    )
+    assert len(ris) == 1
+    assert ris[0].first_author == "Smith"
+    assert ris[0].journal == "Web Ecology"
+    assert ris[0].pages == "1-10"
+    assert ris[0].doi == "10.1234/web.2020"
+
+
+def test_parse_arxiv_preprint_without_misreading_identifier_as_year():
+    parsed = parse_reference(
+        "Alice Author, Bob Writer. A preprint about spiders. arXiv:2101.01234, 2021."
+    )
+    assert parsed.year == "2021"
+    assert parsed.title == "A preprint about spiders"
+    assert parsed.doi is None
+    assert parsed.publication_type == "Preprint"
+    assert "arXiv identifier present; not stored as DOI" in parsed.parse_notes
